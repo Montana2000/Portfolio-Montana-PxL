@@ -2,11 +2,14 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { generateContactPdfBuffer } from './server-lib/pdf.mjs';
 import { sendGmailWithPdf } from './server-lib/mailer.mjs';
 import { OWNER_EMAIL, buildContactEntry, buildContactEmailText } from './server-lib/contact-utils.mjs';
 
+const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -135,8 +138,165 @@ const DEFAULT_PROJECTS = [
 ];
 
 const DEFAULT_CONFIG = {
-    portrait: './src/assets/images/portrait.jpg'
+    portrait: './src/assets/images/portrait.jpg',
+    autoPublish: true
 };
+
+const PUBLISH_PATHS = [
+    'src/data/projects.js',
+    'src/assets/uploads',
+    'src/assets/images'
+];
+
+const deployState = {
+    status: 'idle',
+    message: 'Synchronisé · prêt pour Vercel',
+    lastReason: '',
+    lastUpdatedAt: null,
+    lastPublishedAt: null,
+    lastCommit: null,
+    lastError: null
+};
+
+let deployTimer = null;
+let deployInFlight = false;
+let deployQueuedReason = null;
+
+async function gitExec(args) {
+    return execFileAsync('git', args, {
+        cwd: __dirname,
+        windowsHide: true,
+        timeout: 120000
+    });
+}
+
+async function getExistingPublishPaths() {
+    const existing = [];
+    for (const rel of PUBLISH_PATHS) {
+        try {
+            await fs.access(path.join(__dirname, rel));
+            existing.push(rel);
+        } catch {
+            // Chemin absent sur le disque, ignoré pour git
+        }
+    }
+    return existing;
+}
+
+function getDeploySnapshot(config) {
+    return {
+        ...deployState,
+        autoPublish: config?.autoPublish !== false
+    };
+}
+
+async function runGitSync(reason = 'Mise à jour depuis le dashboard Admin') {
+    if (deployTimer) {
+        clearTimeout(deployTimer);
+        deployTimer = null;
+    }
+
+    if (deployInFlight) {
+        deployQueuedReason = reason;
+        return deployState;
+    }
+
+    deployInFlight = true;
+    deployState.status = 'running';
+    deployState.message = 'Publication automatique vers Vercel en cours…';
+    deployState.lastReason = reason;
+    deployState.lastUpdatedAt = new Date().toISOString();
+    deployState.lastError = null;
+
+    try {
+        const targets = await getExistingPublishPaths();
+        if (!targets.length) {
+            deployState.status = 'success';
+            deployState.message = 'Aucune source à synchroniser.';
+            deployState.lastUpdatedAt = new Date().toISOString();
+            return deployState;
+        }
+
+        await gitExec(['add', '-A', '--', ...targets]);
+        const { stdout: statusOut } = await gitExec(['status', '--porcelain', '--', ...targets]);
+
+        if (!statusOut.trim()) {
+            const { stdout: aheadOut } = await gitExec(['rev-list', '--count', '@{u}..HEAD']).catch(() => ({ stdout: '0' }));
+            if (Number(aheadOut.trim()) > 0) {
+                await gitExec(['push']);
+                const { stdout: headHash } = await gitExec(['rev-parse', '--short', 'HEAD']);
+                deployState.lastCommit = headHash.trim();
+                deployState.lastPublishedAt = new Date().toISOString();
+                deployState.status = 'success';
+                deployState.message = 'Poussé sur GitHub — Vercel déploie automatiquement.';
+            } else {
+                deployState.status = 'success';
+                deployState.message = 'Déjà à jour sur GitHub & Vercel.';
+            }
+            deployState.lastUpdatedAt = new Date().toISOString();
+            return deployState;
+        }
+
+        const safeReason = String(reason || 'Mise à jour dashboard').replace(/["\r\n]+/g, ' ').trim().slice(0, 72);
+        await gitExec(['commit', '-m', `admin: ${safeReason}`, '--', ...targets]);
+
+        try {
+            await gitExec(['push']);
+        } catch (pushErr) {
+            const errText = String(pushErr?.stderr || pushErr?.message || '');
+            if (/non-fast-forward|fetch first|rejected/i.test(errText)) {
+                await gitExec(['pull', '--rebase', '--autostash', 'origin', 'main']);
+                await gitExec(['push']);
+            } else {
+                throw pushErr;
+            }
+        }
+
+        const { stdout: headHash } = await gitExec(['rev-parse', '--short', 'HEAD']);
+        const now = new Date().toISOString();
+        deployState.status = 'success';
+        deployState.message = 'Mis en ligne sur GitHub — Vercel déploie automatiquement.';
+        deployState.lastCommit = headHash.trim();
+        deployState.lastPublishedAt = now;
+        deployState.lastUpdatedAt = now;
+        deployState.lastError = null;
+    } catch (err) {
+        deployState.status = 'error';
+        deployState.message = 'Erreur de synchronisation GitHub / Vercel';
+        deployState.lastUpdatedAt = new Date().toISOString();
+        deployState.lastError = String(err?.stderr || err?.message || err || 'Erreur inconnue').trim();
+    } finally {
+        deployInFlight = false;
+        if (deployQueuedReason) {
+            const nextReason = deployQueuedReason;
+            deployQueuedReason = null;
+            runGitSync(nextReason).catch(() => {});
+        }
+    }
+
+    return deployState;
+}
+
+function scheduleAutoPublish(config, reason) {
+    if (config?.autoPublish === false) {
+        return getDeploySnapshot(config);
+    }
+    if (deployTimer) {
+        clearTimeout(deployTimer);
+    }
+    if (!deployInFlight) {
+        deployState.status = 'pending';
+        deployState.message = 'Synchronisation Vercel planifiée…';
+    }
+    deployState.lastReason = reason;
+    deployState.lastUpdatedAt = new Date().toISOString();
+    deployState.lastError = null;
+    deployTimer = setTimeout(() => {
+        deployTimer = null;
+        runGitSync(reason).catch(() => {});
+    }, 1200);
+    return getDeploySnapshot(config);
+}
 
 async function ensureStorage() {
     await fs.mkdir(SERVER_DATA_DIR, { recursive: true });
@@ -521,10 +681,11 @@ async function handleApi(req, res, urlPath) {
             return sendJson(res, 400, { error: 'Format de projets invalide.' });
         }
         const cleaned = body.projects.map(sanitizeProject);
-        const config = await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG);
+        const config = { ...DEFAULT_CONFIG, ...(await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG)) };
         await fs.writeFile(PROJECTS_JSON_FILE, JSON.stringify(cleaned, null, 2), 'utf8');
         await syncProjectsJs(cleaned, config);
-        return sendJson(res, 200, { ok: true, projects: cleaned });
+        const deploy = scheduleAutoPublish(config, 'Mise à jour des projets');
+        return sendJson(res, 200, { ok: true, projects: cleaned, deploy });
     }
 
     if (urlPath === '/api/admin/upload' && method === 'POST') {
@@ -564,11 +725,13 @@ async function handleApi(req, res, urlPath) {
         }
         const destPath = path.join(UPLOADS_DIR, filename);
         await fs.writeFile(destPath, buf);
-        const config = { portrait: `./src/assets/uploads/${filename}` };
+        const prevConfig = await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG);
+        const config = { ...DEFAULT_CONFIG, ...prevConfig, portrait: `./src/assets/uploads/${filename}` };
         const projects = await readJsonSafe(PROJECTS_JSON_FILE, DEFAULT_PROJECTS);
         await fs.writeFile(CONFIG_JSON_FILE, JSON.stringify(config, null, 2), 'utf8');
         await syncProjectsJs(projects, config);
-        return sendJson(res, 200, { ok: true, config });
+        const deploy = scheduleAutoPublish(config, 'Mise à jour de la photo de portrait');
+        return sendJson(res, 200, { ok: true, config, deploy });
     }
 
     if (urlPath === '/api/admin/uploads' && method === 'GET') {
@@ -603,7 +766,9 @@ async function handleApi(req, res, urlPath) {
             return sendJson(res, 403, { error: 'Chemin invalide.' });
         }
         await fs.unlink(target);
-        return sendJson(res, 200, { ok: true });
+        const config = { ...DEFAULT_CONFIG, ...(await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG)) };
+        const deploy = scheduleAutoPublish(config, `Suppression média (${filename})`);
+        return sendJson(res, 200, { ok: true, deploy });
     }
 
     if (urlPath === '/api/admin/contacts' && method === 'GET') {
@@ -720,6 +885,35 @@ async function handleApi(req, res, urlPath) {
             pdfFilename: 'test-brief-portfolio.pdf'
         });
         return sendJson(res, 200, { ok: true });
+    }
+
+    if (urlPath === '/api/admin/deploy-status' && method === 'GET') {
+        const config = { ...DEFAULT_CONFIG, ...(await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG)) };
+        return sendJson(res, 200, getDeploySnapshot(config));
+    }
+
+    if (urlPath === '/api/admin/deploy-settings' && method === 'POST') {
+        const body = await readJsonBody(req);
+        const prevConfig = await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG);
+        const config = {
+            ...DEFAULT_CONFIG,
+            ...prevConfig,
+            autoPublish: Boolean(body?.autoPublish)
+        };
+        await fs.writeFile(CONFIG_JSON_FILE, JSON.stringify(config, null, 2), 'utf8');
+        return sendJson(res, 200, { ok: true, deploy: getDeploySnapshot(config) });
+    }
+
+    if (urlPath === '/api/admin/publish' && method === 'POST') {
+        const body = await readJsonBody(req).catch(() => ({}));
+        const config = { ...DEFAULT_CONFIG, ...(await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG)) };
+        const reason = String(body?.reason || 'Publication manuelle depuis le dashboard Admin');
+        await runGitSync(reason);
+        return sendJson(res, deployState.status === 'error' ? 500 : 200, {
+            ok: deployState.status !== 'error',
+            error: deployState.lastError || undefined,
+            deploy: getDeploySnapshot(config)
+        });
     }
 
     return sendJson(res, 404, { error: 'Route API introuvable.' });

@@ -56,6 +56,15 @@
                     </nav>
                 </div>
                 <div class="topbar-right">
+                    <div class="deploy-controls" id="deploy-controls">
+                        <span id="deploy-pill" class="deploy-pill idle" title="État de synchronisation avec GitHub / Vercel">Vercel · prêt</span>
+                        <label class="deploy-switch" title="Publier automatiquement sur Vercel à chaque sauvegarde">
+                            <input type="checkbox" id="toggle-auto-publish" checked>
+                            <span class="deploy-slider" aria-hidden="true"></span>
+                            <span class="deploy-lbl">Auto-Vercel</span>
+                        </label>
+                        <button type="button" id="btn-publish-vercel" class="btn sm w">Publier sur Vercel</button>
+                    </div>
                     <a href="./" target="_blank" rel="noopener" class="btn sm">Accueil ↗</a>
                     <a href="./projets.html" target="_blank" rel="noopener" class="btn sm">Tous les projets ↗</a>
                     <button type="button" id="btn-pwd" class="btn sm">Mot de passe</button>

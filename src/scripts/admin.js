@@ -14,7 +14,8 @@
         files: [],
         contacts: [],
         smtp: { email: 'fodemamasadadabo@gmail.com', configured: false },
-        config: { portrait: './src/assets/images/portrait.jpg' },
+        config: { portrait: './src/assets/images/portrait.jpg', autoPublish: true },
+        deploy: { status: 'idle', message: 'Synchronisé · prêt pour Vercel', autoPublish: true },
         cover: '',
         coverType: '',
         coverAspect: 'auto',
@@ -595,6 +596,104 @@
     $('btn-new-project').onclick = resetEditor;
     $('btn-cancel-edit').onclick = resetEditor;
 
+    let deployPollTimer = null;
+    let lastNotifiedDeployStatus = '';
+
+    function renderDeployStatus() {
+        const pill = $('deploy-pill');
+        const toggle = $('toggle-auto-publish');
+        const btn = $('btn-publish-vercel');
+        if (!pill || !toggle || !btn) return;
+
+        const d = state.deploy || {};
+        const status = d.status || 'idle';
+        const autoOn = d.autoPublish !== false;
+        toggle.checked = autoOn;
+
+        pill.className = `deploy-pill ${status}`;
+        if (status === 'pending') {
+            pill.textContent = 'Envoi Vercel planifié…';
+        } else if (status === 'running') {
+            pill.textContent = 'Publication Vercel…';
+        } else if (status === 'success') {
+            pill.textContent = d.lastCommit ? `En ligne (${d.lastCommit})` : 'En ligne sur Vercel';
+        } else if (status === 'error') {
+            pill.textContent = 'Erreur synchro Vercel';
+        } else {
+            pill.textContent = autoOn ? 'Auto-Vercel actif' : 'Auto-Vercel en pause';
+        }
+        pill.title = d.lastError ? `${d.message}\n${d.lastError}` : (d.message || '');
+        btn.disabled = status === 'running';
+        btn.textContent = status === 'running' ? 'Publication…' : 'Publier sur Vercel';
+    }
+
+    function applyDeploySnapshot(deploy, notifyOnFinish = true) {
+        if (!deploy) return;
+        const prevStatus = state.deploy?.status;
+        state.deploy = deploy;
+        renderDeployStatus();
+
+        if (deploy.status === 'pending' || deploy.status === 'running') {
+            lastNotifiedDeployStatus = deploy.status;
+            clearTimeout(deployPollTimer);
+            deployPollTimer = setTimeout(async () => {
+                try {
+                    const fresh = await apiJson('/api/admin/deploy-status');
+                    applyDeploySnapshot(fresh, true);
+                } catch {
+                    // Ignore transient poll error
+                }
+            }, 1500);
+        } else {
+            clearTimeout(deployPollTimer);
+            deployPollTimer = null;
+            if (notifyOnFinish && (prevStatus === 'pending' || prevStatus === 'running' || lastNotifiedDeployStatus === 'pending' || lastNotifiedDeployStatus === 'running')) {
+                lastNotifiedDeployStatus = deploy.status;
+                if (deploy.status === 'success') {
+                    toast(deploy.message || 'Mis en ligne sur GitHub & Vercel !');
+                } else if (deploy.status === 'error') {
+                    toast(deploy.lastError || deploy.message || 'Erreur de publication Vercel.', 'err');
+                }
+            }
+        }
+    }
+
+    if ($('toggle-auto-publish')) {
+        $('toggle-auto-publish').onchange = async () => {
+            const nextVal = $('toggle-auto-publish').checked;
+            try {
+                const data = await apiJson('/api/admin/deploy-settings', {
+                    method: 'POST',
+                    body: JSON.stringify({ autoPublish: nextVal })
+                });
+                applyDeploySnapshot(data.deploy, false);
+                toast(nextVal ? 'Publication automatique Vercel activée.' : 'Publication automatique mise en pause.');
+            } catch (err) {
+                $('toggle-auto-publish').checked = !nextVal;
+                toast(err.message, 'err');
+            }
+        };
+    }
+
+    if ($('btn-publish-vercel')) {
+        $('btn-publish-vercel').onclick = async () => {
+            state.deploy = { ...state.deploy, status: 'running', message: 'Publication vers Vercel en cours…' };
+            renderDeployStatus();
+            try {
+                const data = await apiJson('/api/admin/publish', {
+                    method: 'POST',
+                    body: JSON.stringify({ reason: 'Publication manuelle depuis le dashboard' })
+                });
+                applyDeploySnapshot(data.deploy, false);
+                toast(data.deploy?.message || 'Mis en ligne sur Vercel !');
+            } catch (err) {
+                const fresh = await apiJson('/api/admin/deploy-status').catch(() => null);
+                if (fresh) applyDeploySnapshot(fresh, false);
+                toast(err.message, 'err');
+            }
+        };
+    }
+
     async function persistProjects(nextProjects, successMsg) {
         const data = await apiJson('/api/admin/projects', {
             method: 'PUT',
@@ -603,6 +702,7 @@
         state.projects = data.projects;
         renderProjectsList();
         renderStats();
+        if (data.deploy) applyDeploySnapshot(data.deploy);
         if (successMsg) toast(successMsg);
     }
 
@@ -808,6 +908,7 @@
             state.config = data.config;
             $('current-portrait').src = state.config.portrait;
             await refreshUploads();
+            if (data.deploy) applyDeploySnapshot(data.deploy);
             toast('Photo de portrait mise à jour !');
         } catch (err) {
             toast(err.message, 'err');
@@ -876,11 +977,12 @@
                 const filename = btn.dataset.delFile;
                 if (!window.confirm(`Supprimer le fichier "${filename}" de votre ordinateur ?`)) return;
                 try {
-                    await apiJson('/api/admin/uploads', {
+                    const data = await apiJson('/api/admin/uploads', {
                         method: 'DELETE',
                         body: JSON.stringify({ filename })
                     });
                     await refreshUploads();
+                    if (data.deploy) applyDeploySnapshot(data.deploy);
                     toast('Fichier supprimé.');
                 } catch (err) {
                     toast(err.message, 'err');
@@ -1094,16 +1196,18 @@
     // Initialisation
     // ------------------------------------------------------------------------
     async function enterApp() {
-        const [{ projects, config }, { files }, contactsData] = await Promise.all([
+        const [{ projects, config }, { files }, contactsData, deployStatus] = await Promise.all([
             apiJson('/api/admin/projects'),
             apiJson('/api/admin/uploads'),
-            apiJson('/api/admin/contacts')
+            apiJson('/api/admin/contacts'),
+            apiJson('/api/admin/deploy-status').catch(() => null)
         ]);
         state.projects = projects || [];
-        state.config = config || { portrait: './src/assets/images/portrait.jpg' };
+        state.config = config || { portrait: './src/assets/images/portrait.jpg', autoPublish: true };
         state.files = files || [];
         state.contacts = contactsData.contacts || [];
         state.smtp = contactsData.smtp || state.smtp;
+        if (deployStatus) state.deploy = deployStatus;
 
         $('current-portrait').src = state.config.portrait;
         $('auth-view').hidden = true;
@@ -1115,6 +1219,10 @@
         renderSmtpStatus();
         renderContactsList();
         renderStats();
+        renderDeployStatus();
+        if (state.deploy.status === 'pending' || state.deploy.status === 'running') {
+            applyDeploySnapshot(state.deploy, true);
+        }
     }
 
     async function init() {

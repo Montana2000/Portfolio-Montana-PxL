@@ -514,20 +514,6 @@ window.PORTFOLIO_PROJECTS = [
                 "name": "1767007565104.jpg",
                 "caption": "",
                 "layout": "auto"
-            },
-            {
-                "url": "./src/assets/uploads/1772839573986-18-mxb54qpi-133b.jpg",
-                "type": "image",
-                "name": "1772839573986 (18).jpg",
-                "caption": "",
-                "layout": "auto"
-            },
-            {
-                "url": "./src/assets/uploads/1772839573986-17-mxb54qpq-541e.jpg",
-                "type": "image",
-                "name": "1772839573986 (17).jpg",
-                "caption": "",
-                "layout": "auto"
             }
         ],
         "showOnHome": false,
