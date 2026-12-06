@@ -18,6 +18,39 @@
     // ------------------------------------------------------------------------
     // Thème clair / sombre (synchronisé avec la page d'accueil)
     // ------------------------------------------------------------------------
+    const nav = document.getElementById('nav');
+    const bg = document.getElementById('bg');
+    if (bg && nav) {
+        const closeMenu = () => {
+            nav.classList.remove('open');
+            bg.setAttribute('aria-expanded', 'false');
+            bg.setAttribute('aria-label', 'Ouvrir le menu');
+        };
+
+        bg.onclick = e => {
+            e.stopPropagation();
+            const open = nav.classList.toggle('open');
+            bg.setAttribute('aria-expanded', String(open));
+            bg.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+        };
+
+        nav.querySelectorAll('a').forEach(a => {
+            a.addEventListener('click', closeMenu);
+        });
+
+        document.addEventListener('click', e => {
+            if (nav.classList.contains('open') && !nav.contains(e.target) && !bg.contains(e.target)) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && nav.classList.contains('open')) {
+                closeMenu();
+            }
+        });
+    }
+
     const root = document.documentElement;
     const themeBtn = document.getElementById('th');
     const themeIcon = document.getElementById('ti');

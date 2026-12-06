@@ -308,6 +308,45 @@ nav.cap a.on {
     display: none;
 }
 
+.burger-lines {
+    width: 16px;
+    height: 10px;
+    position: relative;
+    display: block;
+}
+
+.burger-lines i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    border-radius: 999px;
+    background: currentColor;
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), top .28s cubic-bezier(.22, 1, .36, 1);
+}
+
+.burger-lines i:first-child {
+    top: 1px;
+}
+
+.burger-lines i:last-child {
+    top: 8px;
+}
+
+.burger[aria-expanded="true"] .burger-lines i:first-child {
+    top: 4.5px;
+    transform: rotate(45deg);
+}
+
+.burger[aria-expanded="true"] .burger-lines i:last-child {
+    top: 4.5px;
+    transform: rotate(-45deg);
+}
+
+.nav-mobile-soc {
+    display: none;
+}
+
 #ti {
     font-size: 18px;
     line-height: 1;
@@ -1705,37 +1744,106 @@ footer a:hover {
     }
 
     header {
-        padding: 14px 20px;
+        padding: 12px 16px;
+        gap: 12px;
     }
 
     header.s {
         margin: 8px 12px;
-        padding: 10px 16px;
+        padding: 8px 10px 8px 12px;
+        border-radius: 999px;
+        width: calc(100% - 24px);
+    }
+
+    .mono {
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .mono-av {
+        width: 36px;
+        height: 36px;
+    }
+
+    .mono-name {
+        font-size: 16px;
+    }
+
+    .tools {
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .ib {
+        width: 38px;
+        height: 38px;
     }
 
     nav.cap {
         position: fixed;
-        top: calc(72px + env(safe-area-inset-top, 0px));
+        top: calc(70px + env(safe-area-inset-top, 0px));
         left: 12px;
         right: 12px;
+        z-index: 35;
         flex-direction: column;
-        border-radius: 28px;
+        gap: 4px;
+        border-radius: 26px;
         padding: 12px;
+        background: var(--pill);
+        backdrop-filter: blur(22px) saturate(160%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+        border: 1px solid var(--line);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, .42);
         opacity: 0;
         pointer-events: none;
-        transform: translateY(-8px);
-        transition: .3s;
-        background: var(--bg2);
+        transform: translateY(-10px) scale(.98);
+        transform-origin: top center;
+        transition: opacity .28s cubic-bezier(.22, 1, .36, 1), transform .28s cubic-bezier(.22, 1, .36, 1);
     }
 
     nav.cap.open {
         opacity: 1;
         pointer-events: auto;
-        transform: none;
+        transform: translateY(0) scale(1);
     }
 
-    nav.cap a {
-        padding: 14px 20px;
+    nav.cap > a {
+        padding: 13px 18px;
+        border-radius: 16px;
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--color-text);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    nav.cap > a.on {
+        background: var(--on);
+        color: var(--onx);
+    }
+
+    .nav-mobile-soc {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+    }
+
+    .nav-mobile-soc a {
+        flex: 1;
+        text-align: center;
+        padding: 9px 6px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--surf);
+        color: var(--color-text);
+        font-size: 12px;
+        font-weight: 500;
     }
 
     .burger {

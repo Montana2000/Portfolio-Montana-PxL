@@ -182,13 +182,19 @@
 /* --------------------------------------------------------------------------
    5. Navbar verre dépoli, indicateur actif glissant & bouton retour en haut
    -------------------------------------------------------------------------- */
-header {
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-}
+@media (min-width: 901px) {
+    nav.cap.has-pill {
+        position: relative;
+    }
 
-nav.cap.has-pill {
-    position: relative;
+    nav.cap.has-pill a {
+        position: relative;
+        z-index: 1;
+    }
+
+    nav.cap.has-pill a.on {
+        background: transparent;
+    }
 }
 
 nav.cap .nav-indicator {
@@ -205,15 +211,6 @@ nav.cap .nav-indicator {
         transform 0.3s var(--sr-ease),
         width 0.3s var(--sr-ease),
         opacity 0.25s ease;
-}
-
-nav.cap.has-pill a {
-    position: relative;
-    z-index: 1;
-}
-
-nav.cap.has-pill a.on {
-    background: transparent;
 }
 
 /* Bouton retour en haut (apparaît après 400px de scroll) */
@@ -265,11 +262,16 @@ nav.cap.has-pill a.on {
    Mobile
    -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
+    nav.cap,
+    nav.cap.has-pill {
+        position: fixed;
+    }
+
     nav.cap .nav-indicator {
         display: none;
     }
 
-    nav.cap.has-pill a.on {
+    nav.cap.has-pill > a.on {
         background: var(--on);
         color: var(--onx);
     }

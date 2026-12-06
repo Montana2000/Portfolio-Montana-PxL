@@ -294,7 +294,7 @@
                 indicator.style.opacity = '0';
                 return;
             }
-            const active = navEl.querySelector('a.on') || navEl.querySelector('a');
+            const active = navEl.querySelector(':scope > a.on') || navEl.querySelector(':scope > a');
             if (!active) {
                 indicator.style.opacity = '0';
                 return;
@@ -310,9 +310,9 @@
         const mo = new MutationObserver(() => requestAnimationFrame(moveToActive));
         mo.observe(navEl, { attributes: true, subtree: true, attributeFilter: ['class'] });
 
-        navEl.querySelectorAll('a').forEach(link => {
+        navEl.querySelectorAll(':scope > a').forEach(link => {
             link.addEventListener('click', () => {
-                navEl.querySelectorAll('a').forEach(a => a.classList.remove('on'));
+                navEl.querySelectorAll(':scope > a').forEach(a => a.classList.remove('on'));
                 link.classList.add('on');
                 requestAnimationFrame(moveToActive);
             });
