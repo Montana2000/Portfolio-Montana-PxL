@@ -4,7 +4,6 @@
   "private": true,
   "description": "Portfolio de Fodé Dabo — Digital Elegance, Creative Identity",
   "scripts": {
-    "dev": "node local-server.mjs",
-    "start": "node local-server.mjs"
+    "dev": "node local-server.mjs"
   }
 }
