@@ -1,0 +1,13 @@
+# Données locales privées (mots de passe Admin, SMTP Gmail, messages et PDF clients)
+server-data/
+.env
+.env.*
+
+# Dépendances & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Fichiers système
+.DS_Store
+Thumbs.db

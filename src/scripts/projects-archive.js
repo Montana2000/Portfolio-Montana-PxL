@@ -1,0 +1,277 @@
+(() => {
+    const CATEGORY_ORDER = [
+        'Branding',
+        'Direction artistique',
+        'UI/UX',
+        'Communication',
+        'Motion'
+    ];
+
+    const esc = str => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const formatAccentHeading = text => {
+        const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
+        if (words.length <= 1) return esc(text);
+        const take = words.length >= 4 ? 2 : 1;
+        const head = words.slice(0, words.length - take).map(esc).join(' ');
+        const tail = words.slice(words.length - take).map(esc).join(' ');
+        return `${head} <span class="accent">${tail}</span>`;
+    };
+
+    // ------------------------------------------------------------------------
+    // Menu mobile & Thème clair / sombre
+    // ------------------------------------------------------------------------
+    const nav = document.getElementById('nav');
+    const bg = document.getElementById('bg');
+    if (bg && nav) {
+        bg.onclick = () => {
+            const open = nav.classList.toggle('open');
+            bg.setAttribute('aria-expanded', open);
+            bg.textContent = open ? '✕' : '≡';
+        };
+        nav.querySelectorAll('a').forEach(a => {
+            a.onclick = () => {
+                nav.classList.remove('open');
+                bg.setAttribute('aria-expanded', 'false');
+                bg.textContent = '≡';
+            };
+        });
+    }
+
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('th');
+    const themeIcon = document.getElementById('ti');
+
+    const isDark = () => root.dataset.theme !== 'light';
+
+    function paintTheme() {
+        const dark = isDark();
+        if (themeIcon) themeIcon.textContent = dark ? '☀' : '☾';
+        if (themeBtn) {
+            const label = dark ? 'Passer en mode clair' : 'Passer en mode sombre';
+            themeBtn.setAttribute('aria-label', label);
+            themeBtn.title = label;
+        }
+    }
+
+    try {
+        localStorage.removeItem('theme');
+        const sessionTheme = sessionStorage.getItem('theme');
+        root.dataset.theme = sessionTheme === 'light' ? 'light' : 'dark';
+    } catch (e) {
+        root.dataset.theme = 'dark';
+    }
+    paintTheme();
+
+    if (themeBtn) {
+        themeBtn.onclick = () => {
+            const next = isDark() ? 'light' : 'dark';
+            root.dataset.theme = next;
+            try { sessionStorage.setItem('theme', next); } catch (e) {}
+            paintTheme();
+        };
+    }
+
+    // ------------------------------------------------------------------------
+    // Données, filtres et classement des projets
+    // ------------------------------------------------------------------------
+    const allProjects = (window.PORTFOLIO_PROJECTS || [])
+        .map((p, idx) => ({ ...p, _order: idx }))
+        .filter(p => !p.hidden);
+
+    const params = new URLSearchParams(window.location.search);
+    let activeCategory = params.get('cat') || 'all';
+    let activeView = 'grouped';
+    let activeSort = 'order';
+    let searchQuery = '';
+
+    const pillsEl = document.getElementById('arch-pills');
+    const summaryEl = document.getElementById('arch-summary');
+    const contentEl = document.getElementById('arch-content');
+    const sortEl = document.getElementById('arch-sort');
+    const searchEl = document.getElementById('arch-search');
+
+    // Construire la liste ordonnée des catégories existantes
+    const categoriesSet = new Set(CATEGORY_ORDER);
+    allProjects.forEach(p => {
+        if (p.category) categoriesSet.add(p.category);
+    });
+    const categories = [...categoriesSet].filter(cat =>
+        allProjects.some(p => p.category === cat)
+    );
+
+    if (activeCategory !== 'all' && !categories.includes(activeCategory)) {
+        activeCategory = 'all';
+    }
+
+    summaryEl.textContent = `${allProjects.length} réalisation${allProjects.length > 1 ? 's' : ''} · ${categories.length} catégorie${categories.length > 1 ? 's' : ''}`;
+
+    function renderPills() {
+        const counts = new Map();
+        categories.forEach(cat => counts.set(cat, 0));
+        allProjects.forEach(p => {
+            counts.set(p.category, (counts.get(p.category) || 0) + 1);
+        });
+
+        pillsEl.innerHTML = [
+            `<button type="button" class="${activeCategory === 'all' ? 'on' : ''}" data-cat="all">Tous (${allProjects.length})</button>`,
+            ...categories.map(cat => `
+                <button type="button" class="${activeCategory === cat ? 'on' : ''}" data-cat="${esc(cat)}">${esc(cat)} (${counts.get(cat) || 0})</button>
+            `)
+        ].join('');
+
+        pillsEl.querySelectorAll('button').forEach(btn => {
+            btn.onclick = () => {
+                activeCategory = btn.dataset.cat;
+                renderPills();
+                renderContent();
+            };
+        });
+
+        if (window.ScrollReveal) {
+            window.ScrollReveal.refresh(pillsEl);
+        }
+    }
+
+    function renderCardHtml(p) {
+        const hasVideoCover = p.cover && (p.coverType === 'video' || /\.(mp4|webm)$/i.test(p.cover));
+        const mediaStyle = [
+            `object-fit:${p.coverFit === 'contain' ? 'contain' : 'cover'}`,
+            `object-position:${p.coverPosX ?? 50}% ${p.coverPosY ?? 50}%`,
+            `transform-origin:${p.coverPosX ?? 50}% ${p.coverPosY ?? 50}%`,
+            `--cz:${Number(p.coverZoom) || 1}`
+        ].join(';');
+
+        const thStyle = p.coverAspect && p.coverAspect !== 'auto'
+            ? ` style="aspect-ratio:${esc(p.coverAspect)}"`
+            : '';
+
+        const thumbMedia = p.cover
+            ? (hasVideoCover
+                ? `<video src="${esc(p.cover)}" muted loop autoplay playsinline style="${mediaStyle}"></video>`
+                : `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" style="${mediaStyle}">`)
+            : `<div style="background:${esc(p.gradient || 'linear-gradient(135deg,#1d2a6b,#4a1f6e)')}"></div>`;
+
+        const photoCount = (p.cover ? 1 : 0) + (Array.isArray(p.gallery) ? p.gallery.filter(g => g?.url && g.url !== p.cover).length : 0);
+        const badgeText = p.badge || (photoCount > 1 ? `${photoCount} visuels` : '');
+        const badgeHtml = badgeText ? `<span>${esc(badgeText)}</span>` : '';
+        const metaLine = [p.subtitle, p.year, p.tagsLabel].filter(Boolean).map(esc).join(' · ');
+        const hasDetails = Boolean(
+            p.cover
+            || p.description
+            || (Array.isArray(p.gallery) && p.gallery.length)
+        );
+        const targetHref = hasDetails && p.id
+            ? `./projet.html?id=${encodeURIComponent(p.id)}`
+            : (p.href || './#contact');
+
+        return `
+            <a class="card${p.wide ? ' wide' : ''}" href="${esc(targetHref)}">
+                <div class="th"${thStyle}>
+                    ${thumbMedia}
+                    ${badgeHtml}
+                </div>
+                <div class="meta">
+                    <div>
+                        <h3>${esc(p.title)}</h3>
+                        <small>${metaLine}</small>
+                    </div>
+                    <div class="arr">→</div>
+                </div>
+            </a>
+        `;
+    }
+
+    function getFilteredAndSorted() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = allProjects.filter(p => {
+            if (activeCategory !== 'all' && p.category !== activeCategory) return false;
+            if (!q) return true;
+            const haystack = [p.title, p.subtitle, p.category, p.tagsLabel, p.year]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase();
+            return haystack.includes(q);
+        });
+
+        const sorted = [...filtered];
+        if (activeSort === 'recent') {
+            sorted.sort((a, b) => Number(b.year || 0) - Number(a.year || 0) || a._order - b._order);
+        } else if (activeSort === 'oldest') {
+            sorted.sort((a, b) => Number(a.year || 0) - Number(b.year || 0) || a._order - b._order);
+        } else if (activeSort === 'alpha') {
+            sorted.sort((a, b) => String(a.title).localeCompare(String(b.title), 'fr'));
+        } else {
+            sorted.sort((a, b) => a._order - b._order);
+        }
+        return sorted;
+    }
+
+    function renderContent() {
+        const list = getFilteredAndSorted();
+
+        if (!list.length) {
+            contentEl.innerHTML = '<div class="arch-empty">Aucun projet ne correspond à votre recherche.</div>';
+            return;
+        }
+
+        if (activeView === 'grouped' && activeCategory === 'all') {
+            const groupsHtml = categories
+                .map((cat, idx) => {
+                    const items = list.filter(p => p.category === cat);
+                    if (!items.length) return '';
+                    return `
+                        <section class="cat-group" style="padding:0">
+                            <div class="cat-group-head">
+                                <div class="cat-group-title">
+                                    <span class="cat-num">${String(idx + 1).padStart(2, '0')}</span>
+                                    <h2>${formatAccentHeading(cat)}</h2>
+                                </div>
+                                <span class="cat-count">${items.length} projet${items.length > 1 ? 's' : ''}</span>
+                            </div>
+                            <div class="arch-grid">
+                                ${items.map(renderCardHtml).join('')}
+                            </div>
+                        </section>
+                    `;
+                })
+                .filter(Boolean)
+                .join('');
+
+            contentEl.innerHTML = `<div class="arch-groups">${groupsHtml}</div>`;
+        } else {
+            contentEl.innerHTML = `<div class="arch-grid">${list.map(renderCardHtml).join('')}</div>`;
+        }
+
+        if (window.ScrollReveal) {
+            window.ScrollReveal.refresh(contentEl);
+        }
+    }
+
+    document.querySelectorAll('.view-switch button').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.view-switch button').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            activeView = btn.dataset.view;
+            renderContent();
+        };
+    });
+
+    sortEl.onchange = () => {
+        activeSort = sortEl.value;
+        renderContent();
+    };
+
+    searchEl.oninput = () => {
+        searchQuery = searchEl.value;
+        renderContent();
+    };
+
+    renderPills();
+    renderContent();
+})();

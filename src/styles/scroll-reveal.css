@@ -1,0 +1,318 @@
+/* ==========================================================================
+   Système d'animations Scroll Reveal Premium
+   Anime uniquement transform, opacity et filter — déclenché une seule fois.
+   ========================================================================== */
+:root {
+    --sr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --sr-word-dur: 0.7s;
+    --sr-word-stagger: 0.07s;
+    --sr-hero-dur: 0.7s;
+    --sr-group-dur: 0.8s;
+    --sr-pill-dur: 0.7s;
+    --sr-cta-dur: 0.8s;
+    --sr-img-dur: 1.2s;
+}
+
+/* --------------------------------------------------------------------------
+   1. Blur Word Reveal (titres h1, h2 et grandes accroches)
+   -------------------------------------------------------------------------- */
+.sr-word {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(0.25em);
+    transition-property: opacity, filter, transform;
+    transition-duration: var(--sr-word-dur);
+    transition-timing-function: var(--sr-ease);
+    transition-delay: calc(var(--sr-i, 0) * var(--sr-word-stagger) + var(--sr-base-delay, 0ms));
+}
+
+.sr-title-in .sr-word {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   2. Séquençage du Hero & mouvements d'ambiance
+   -------------------------------------------------------------------------- */
+.sr-hero-seq {
+    opacity: 0;
+    transform: translateY(16px);
+    transition-property: opacity, transform;
+    transition-duration: var(--sr-hero-dur);
+    transition-timing-function: var(--sr-ease);
+    transition-delay: var(--sr-delay, 0ms);
+}
+
+.sr-hero-seq.sr-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Léger mouvement continu (12s, alternate, infinite) sur le fond du hero */
+.hero .blob {
+    animation-duration: 12s;
+    animation-direction: alternate;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+}
+
+/* Marquee panneau d'outils : 30s linear infinite + pause au survol */
+.marquee .marquee-viewport {
+    animation-duration: 30s;
+}
+
+/* --------------------------------------------------------------------------
+   3. Compteurs animés (stabilité typographique)
+   -------------------------------------------------------------------------- */
+.sr-count {
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   4. Apparition des blocs, groupes, pastilles, CTA et cartes projets
+   -------------------------------------------------------------------------- */
+.sr-fade-up {
+    opacity: 0;
+    transform: translateY(40px);
+    transition-property: opacity, transform;
+    transition-duration: var(--sr-group-dur);
+    transition-timing-function: var(--sr-ease);
+    transition-delay: var(--sr-delay, 0ms);
+}
+
+.sr-fade-up.sr-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Pastilles & petits badges : léger scale 0.95 -> 1 */
+.sr-pill {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+    transition-property: opacity, transform, background-color, border-color, color;
+    transition-duration: var(--sr-pill-dur), var(--sr-pill-dur), 0.3s, 0.3s, 0.3s;
+    transition-timing-function: var(--sr-ease), var(--sr-ease), ease, ease, ease;
+    transition-delay: var(--sr-delay, 0ms), var(--sr-delay, 0ms), 0s, 0s, 0s;
+}
+
+.sr-pill.sr-in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Bannière d'appel à l'action : fade-up + scale 0.97 -> 1 */
+.sr-cta {
+    opacity: 0;
+    transform: translateY(40px) scale(0.97);
+    transition-property: opacity, transform;
+    transition-duration: var(--sr-cta-dur);
+    transition-timing-function: var(--sr-ease);
+}
+
+.sr-cta.sr-in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Cartes projets : entrée individuelle + dézoom image 1.08 -> 1 sur 1.2s */
+.sr-card {
+    opacity: 0;
+    transform: translateY(60px);
+    transition-property: opacity, transform;
+    transition-duration: var(--sr-group-dur), var(--sr-group-dur);
+    transition-timing-function: var(--sr-ease), var(--sr-ease);
+}
+
+.sr-card.sr-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition-duration: 0.3s, 0.3s;
+}
+
+.sr-card .th {
+    transition: box-shadow 0.3s var(--sr-ease), border-color 0.3s ease;
+}
+
+.sr-card .th > img,
+.sr-card .th > video,
+.sr-card .th > div {
+    transform: scale(calc(var(--cz, 1) * 1.08));
+    transition: transform var(--sr-img-dur) var(--sr-ease);
+}
+
+.sr-card.sr-in .th > img,
+.sr-card.sr-in .th > video,
+.sr-card.sr-in .th > div {
+    transform: scale(var(--cz, 1));
+}
+
+.sr-card.sr-settled .th > img,
+.sr-card.sr-settled .th > video,
+.sr-card.sr-settled .th > div {
+    transition: transform 0.35s var(--sr-ease);
+}
+
+/* Hover cartes projets : translation -6px + ombre douce + zoom image 1.04 */
+.card:hover,
+.sr-card.sr-in:hover {
+    transform: translateY(-6px);
+}
+
+.card:hover .th,
+.sr-card.sr-in:hover .th {
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
+}
+
+.card:hover .th > img,
+.card:hover .th > video,
+.card:hover .th > div,
+.sr-card.sr-in:hover .th > img,
+.sr-card.sr-in:hover .th > video,
+.sr-card.sr-in:hover .th > div {
+    transform: scale(calc(var(--cz, 1) * 1.04));
+}
+
+/* will-change actif uniquement pendant la phase d'animation */
+.sr-animating {
+    will-change: transform, opacity, filter;
+}
+
+/* --------------------------------------------------------------------------
+   5. Navbar verre dépoli, indicateur actif glissant & bouton retour en haut
+   -------------------------------------------------------------------------- */
+header {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+nav.cap.has-pill {
+    position: relative;
+}
+
+nav.cap .nav-indicator {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    height: calc(100% - 12px);
+    border-radius: 999px;
+    background: var(--on);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition:
+        transform 0.3s var(--sr-ease),
+        width 0.3s var(--sr-ease),
+        opacity 0.25s ease;
+}
+
+nav.cap.has-pill a {
+    position: relative;
+    z-index: 1;
+}
+
+nav.cap.has-pill a.on {
+    background: transparent;
+}
+
+/* Bouton retour en haut (apparaît après 400px de scroll) */
+.sr-btt {
+    position: fixed;
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--pill);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--tx);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(12px) scale(0.86);
+    pointer-events: none;
+    transition:
+        opacity 0.35s var(--sr-ease),
+        transform 0.35s var(--sr-ease),
+        border-color 0.25s ease,
+        color 0.25s ease;
+}
+
+.sr-btt.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.sr-btt:hover {
+    border-color: var(--ac);
+    color: var(--ac);
+    transform: translateY(-3px) scale(1.04);
+}
+
+.sr-btt svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+    nav.cap .nav-indicator {
+        display: none;
+    }
+
+    nav.cap.has-pill a.on {
+        background: var(--on);
+        color: var(--onx);
+    }
+
+    .sr-btt {
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Accessibilité : prefers-reduced-motion
+   Désactive blur et translations, conserve un fondu d'opacité simple.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .sr-word,
+    .sr-hero-seq,
+    .sr-fade-up,
+    .sr-pill,
+    .sr-cta,
+    .sr-card,
+    .sr-btt {
+        filter: none !important;
+        transform: none !important;
+        transition: opacity 0.45s ease !important;
+        transition-delay: 0ms !important;
+    }
+
+    .sr-card .th > img,
+    .sr-card .th > video,
+    .sr-card .th > div {
+        transform: scale(var(--cz, 1)) !important;
+        transition: none !important;
+    }
+
+    .card:hover {
+        transform: none !important;
+    }
+
+    .sr-btt.visible {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
