@@ -1,0 +1,8 @@
+# Serveur local & données privées (non déployés sur Vercel)
+local-server.mjs
+server-data/
+admin.html
+src/scripts/admin.js
+src/styles/admin.css
+.env
+.env.*

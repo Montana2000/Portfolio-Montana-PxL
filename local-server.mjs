@@ -356,7 +356,7 @@ function isProtectedStaticPath(relativePath) {
     const normalized = relativePath.replace(/\\/g, '/').toLowerCase();
     const parts = normalized.split('/');
     if (parts.some(p => p.startsWith('.'))) return true;
-    if (normalized === 'server.mjs' || normalized === 'package.json' || normalized === 'package-lock.json' || normalized === 'vercel.json') {
+    if (normalized === 'local-server.mjs' || normalized === 'package.json' || normalized === 'package-lock.json' || normalized === 'vercel.json') {
         return true;
     }
     if (parts[0] === 'server-data' || parts[0] === 'server-lib' || parts[0] === 'api') return true;
