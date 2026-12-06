@@ -288,14 +288,21 @@ nav.cap a.on {
 .ib {
     width: 40px;
     height: 40px;
+    padding: 0;
+    margin: 0;
     border-radius: 50%;
     border: 1px solid var(--line);
     background: none;
     color: var(--tx);
-    display: grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     cursor: pointer;
-    font: 500 12px Inter;
+    font: 500 12px/0 Inter;
+    line-height: 0;
+    -webkit-appearance: none;
+    appearance: none;
     transition: .3s;
 }
 
@@ -310,9 +317,10 @@ nav.cap a.on {
 
 .burger-lines {
     width: 16px;
-    height: 10px;
+    height: 8px;
     position: relative;
     display: block;
+    flex-shrink: 0;
 }
 
 .burger-lines i {
@@ -322,32 +330,39 @@ nav.cap a.on {
     height: 1.5px;
     border-radius: 999px;
     background: currentColor;
-    transition: transform .28s cubic-bezier(.22, 1, .36, 1), top .28s cubic-bezier(.22, 1, .36, 1);
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), top .28s cubic-bezier(.22, 1, .36, 1), bottom .28s cubic-bezier(.22, 1, .36, 1);
 }
 
 .burger-lines i:first-child {
-    top: 1px;
+    top: 0;
 }
 
 .burger-lines i:last-child {
-    top: 8px;
+    bottom: 0;
 }
 
 .burger[aria-expanded="true"] .burger-lines i:first-child {
-    top: 4.5px;
+    top: 50%;
+    margin-top: -0.75px;
     transform: rotate(45deg);
 }
 
 .burger[aria-expanded="true"] .burger-lines i:last-child {
-    top: 4.5px;
+    top: 50%;
+    bottom: auto;
+    margin-top: -0.75px;
     transform: rotate(-45deg);
 }
 
 #ti {
-    display: grid;
-    place-items: center;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: currentColor;
-    line-height: 1;
+    line-height: 0;
+    flex-shrink: 0;
 }
 
 #ti svg {

@@ -312,11 +312,18 @@
         else if (e.key === 'ArrowRight') openLightbox(currentIdx + 1);
     });
 
-    // Intégration avec ScrollReveal pour les chapitres et titres H3 de la page
+    // Intégration avec ScrollReveal pour les chapitres et cartes CV de la page
     if (window.ScrollReveal) {
         window.ScrollReveal.FadeUp(document.querySelectorAll('.chapter'), {
             className: 'sr-fade-up',
             individual: true
+        });
+        document.querySelectorAll('.cv-list').forEach(list => {
+            window.ScrollReveal.FadeUp(list.querySelectorAll('.cv-card'), {
+                className: 'sr-fade-up',
+                stagger: 90,
+                trigger: list
+            });
         });
     }
 })();
