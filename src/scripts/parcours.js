@@ -325,5 +325,27 @@
                 trigger: list
             });
         });
+        const extrasEl = document.getElementById('cv-extras');
+        if (extrasEl) {
+            window.ScrollReveal.FadeUp(extrasEl.querySelectorAll('.cv-extra-card'), {
+                className: 'sr-fade-up',
+                stagger: 90,
+                trigger: extrasEl
+            });
+        }
+    }
+
+    const cvExtrasEl = document.getElementById('cv-extras');
+    if (cvExtrasEl && 'IntersectionObserver' in window) {
+        const langIo = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                cvExtrasEl.classList.add('is-visible');
+                langIo.disconnect();
+            });
+        }, { threshold: 0.2 });
+        langIo.observe(cvExtrasEl);
+    } else if (cvExtrasEl) {
+        cvExtrasEl.classList.add('is-visible');
     }
 })();
