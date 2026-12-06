@@ -88,8 +88,8 @@
         },
         {
             type: 'video',
-            src: './src/assets/parcours/video-parcours-1.mp4',
-            caption: 'Immersion vidéo — Coulisses du parcours'
+            src: './src/assets/parcours/video-parcours-3.mp4',
+            caption: 'En studio — Making beat'
         },
         {
             type: 'image',
@@ -112,9 +112,9 @@
             caption: 'Atelier créatif — Démonstration sur grand écran'
         },
         {
-            type: 'video',
-            src: './src/assets/parcours/video-parcours-2.mov',
-            caption: 'Atelier & dynamique de groupe en vidéo'
+            type: 'image',
+            src: './src/assets/images/gallery/galerie-03-presentation.jpg',
+            caption: 'Présentation — Supports de communication'
         },
         {
             type: 'image',
@@ -128,8 +128,8 @@
         },
         {
             type: 'video',
-            src: './src/assets/parcours/video-parcours-3.mp4',
-            caption: 'Extrait de session — Cours & coaching'
+            src: './src/assets/parcours/video-parcours-1.mp4',
+            caption: 'Session de coaching en salle — Orange Digital Center'
         }
     ];
 
