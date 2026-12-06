@@ -348,9 +348,16 @@ nav.cap a.on {
 }
 
 #ti {
-    font-size: 18px;
+    display: grid;
+    place-items: center;
+    color: currentColor;
     line-height: 1;
-    font-variant-emoji: text;
+}
+
+#ti svg {
+    width: 17px;
+    height: 17px;
+    display: block;
 }
 
 /* ==========================================================================
