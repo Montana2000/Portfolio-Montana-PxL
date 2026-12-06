@@ -2421,13 +2421,6 @@ window.PORTFOLIO_PROJECTS = [
                 "layout": "auto"
             },
             {
-                "url": "./src/assets/uploads/behance_img_25-mxatdefk-bcf9.jpg",
-                "type": "image",
-                "name": "behance_img_25.jpg",
-                "caption": "",
-                "layout": "auto"
-            },
-            {
                 "url": "./src/assets/uploads/1781601898878-mxb4lvu9-7893.jpg",
                 "type": "image",
                 "name": "1781601898878.jpg",
@@ -2466,6 +2459,13 @@ window.PORTFOLIO_PROJECTS = [
                 "url": "./src/assets/uploads/1783545212594-mxb4lvv5-024c.jpg",
                 "type": "image",
                 "name": "1783545212594.jpg",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/behance_img_25-mxatdefk-bcf9.jpg",
+                "type": "image",
+                "name": "behance_img_25.jpg",
                 "caption": "",
                 "layout": "auto"
             }
