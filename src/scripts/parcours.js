@@ -1,0 +1,322 @@
+(() => {
+    // ------------------------------------------------------------------------
+    // Menu mobile & Thème sombre par défaut / clair au choix
+    // ------------------------------------------------------------------------
+    const nav = document.getElementById('nav');
+    const bg = document.getElementById('bg');
+    if (bg && nav) {
+        const closeMenu = () => {
+            nav.classList.remove('open');
+            bg.setAttribute('aria-expanded', 'false');
+            bg.setAttribute('aria-label', 'Ouvrir le menu');
+        };
+
+        bg.onclick = e => {
+            e.stopPropagation();
+            const open = nav.classList.toggle('open');
+            bg.setAttribute('aria-expanded', String(open));
+            bg.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+        };
+
+        nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+
+        document.addEventListener('click', e => {
+            if (nav.classList.contains('open') && !nav.contains(e.target) && !bg.contains(e.target)) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && nav.classList.contains('open')) closeMenu();
+        });
+    }
+
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('th');
+    const themeIcon = document.getElementById('ti');
+    const isDark = () => root.dataset.theme !== 'light';
+
+    const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+    const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>';
+
+    function paintTheme() {
+        const dark = isDark();
+        if (themeIcon) themeIcon.innerHTML = dark ? SUN_SVG : MOON_SVG;
+        if (themeBtn) {
+            const label = dark ? 'Passer en mode clair' : 'Passer en mode sombre';
+            themeBtn.setAttribute('aria-label', label);
+            themeBtn.title = label;
+        }
+    }
+
+    try {
+        localStorage.removeItem('theme');
+        const sessionTheme = sessionStorage.getItem('theme');
+        root.dataset.theme = sessionTheme === 'light' ? 'light' : 'dark';
+    } catch (e) {
+        root.dataset.theme = 'dark';
+    }
+    paintTheme();
+
+    if (themeBtn) {
+        themeBtn.onclick = () => {
+            const next = isDark() ? 'light' : 'dark';
+            root.dataset.theme = next;
+            try { sessionStorage.setItem('theme', next); } catch (e) {}
+            paintTheme();
+        };
+    }
+
+    // ------------------------------------------------------------------------
+    // Données médias du parcours (photos + vidéos)
+    // ------------------------------------------------------------------------
+    const PARCOURS_MEDIA = [
+        {
+            type: 'image',
+            src: './src/assets/parcours/ucao-soutenance.jpg',
+            caption: 'UCAO / IMES — Soutenance & remise d\'attestation'
+        },
+        {
+            type: 'image',
+            src: './src/assets/parcours/ucao-diplome.jpg',
+            caption: 'UCAO / IMES — Licence en Gestion des organisations'
+        },
+        {
+            type: 'image',
+            src: './src/assets/parcours/studio-beatmaking.jpg',
+            caption: 'En studio — Artiste compositeur & beatmaker'
+        },
+        {
+            type: 'video',
+            src: './src/assets/parcours/video-parcours-1.mp4',
+            caption: 'Immersion vidéo — Coulisses du parcours'
+        },
+        {
+            type: 'image',
+            src: './src/assets/images/gallery/galerie-02-odc-polo.jpg',
+            caption: 'Sonatel Academy — Formation à Orange Digital Center'
+        },
+        {
+            type: 'image',
+            src: './src/assets/images/gallery/galerie-04-sonatel-diplome.jpg',
+            caption: 'Sonatel Academy P7 — Référent digital certifié'
+        },
+        {
+            type: 'image',
+            src: './src/assets/images/gallery/galerie-05-graduation.jpg',
+            caption: 'Cérémonie de graduation — Sonatel Academy'
+        },
+        {
+            type: 'image',
+            src: './src/assets/images/gallery/galerie-06-img5995.jpg',
+            caption: 'Atelier créatif — Démonstration sur grand écran'
+        },
+        {
+            type: 'video',
+            src: './src/assets/parcours/video-parcours-2.mov',
+            caption: 'Atelier & dynamique de groupe en vidéo'
+        },
+        {
+            type: 'image',
+            src: './src/assets/parcours/masterclass-odc.jpg',
+            caption: 'Coach formateur — Masterclass à Orange Digital Center'
+        },
+        {
+            type: 'image',
+            src: './src/assets/images/gallery/galerie-07-img6006.jpg',
+            caption: 'Transmission — Session devant la cohorte'
+        },
+        {
+            type: 'video',
+            src: './src/assets/parcours/video-parcours-3.mp4',
+            caption: 'Extrait de session — Cours & coaching'
+        }
+    ];
+
+    // ------------------------------------------------------------------------
+    // Progression de la timeline & lecture douce des aperçus vidéo
+    // ------------------------------------------------------------------------
+    const timeline = document.getElementById('timeline');
+    const railFill = document.getElementById('timeline-rail-fill');
+    const chapters = Array.from(document.querySelectorAll('.chapter'));
+
+    const updateTimeline = () => {
+        if (!timeline || !railFill) return;
+        const rect = timeline.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const progress = Math.min(1, Math.max(0, (vh * 0.55 - rect.top) / Math.max(rect.height, 1)));
+        railFill.style.transform = `scaleY(${progress.toFixed(4)})`;
+
+        chapters.forEach(ch => {
+            const cRect = ch.getBoundingClientRect();
+            ch.classList.toggle('is-active', cRect.top <= vh * 0.62);
+        });
+    };
+
+    window.addEventListener('scroll', updateTimeline, { passive: true });
+    window.addEventListener('resize', updateTimeline, { passive: true });
+    updateTimeline();
+
+    // Lancer / mettre en pause automatiquement les miniatures vidéo visibles (muettes)
+    const bindAutoPlayVideos = container => {
+        const videos = container.querySelectorAll('video');
+        if (!('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                const v = entry.target;
+                if (entry.isIntersecting) {
+                    v.play().catch(() => {});
+                } else {
+                    v.pause();
+                }
+            });
+        }, { threshold: 0.25 });
+        videos.forEach(v => io.observe(v));
+    };
+
+    bindAutoPlayVideos(document);
+
+    // ------------------------------------------------------------------------
+    // Médiathèque filtrable & visionneuse plein écran (photos + vidéos)
+    // ------------------------------------------------------------------------
+    const mosaicEl = document.getElementById('media-mosaic');
+    const filterBtns = Array.from(document.querySelectorAll('.media-filters button'));
+    const lb = document.getElementById('parcours-lb');
+    const lbStage = document.getElementById('p-lb-stage');
+    const lbClose = document.getElementById('p-lb-close');
+    const lbPrev = document.getElementById('p-lb-prev');
+    const lbNext = document.getElementById('p-lb-next');
+
+    let currentIdx = 0;
+
+    function esc(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function renderMosaic(filter = 'all') {
+        if (!mosaicEl) return;
+        const items = PARCOURS_MEDIA
+            .map((m, idx) => ({ ...m, idx }))
+            .filter(m => filter === 'all' || m.type === filter);
+
+        mosaicEl.innerHTML = items.map(item => `
+            <figure class="media-card${item.type === 'video' ? ' is-video' : ''}" data-lb-idx="${item.idx}">
+                ${item.type === 'video'
+                    ? `<video src="${esc(item.src)}" muted loop playsinline preload="metadata"></video>
+                       <button type="button" class="vid-play-pill" aria-label="Lire la vidéo en plein écran">▶ Vidéo</button>`
+                    : `<img src="${esc(item.src)}" alt="${esc(item.caption)}" loading="lazy">`}
+                <figcaption>${esc(item.caption)}</figcaption>
+            </figure>
+        `).join('');
+
+        bindAutoPlayVideos(mosaicEl);
+        bindLightboxTriggers(mosaicEl);
+
+        if (window.ScrollReveal) {
+            window.ScrollReveal.FadeUp(mosaicEl.querySelectorAll('.media-card'), {
+                className: 'sr-fade-up',
+                stagger: 80,
+                trigger: mosaicEl
+            });
+        }
+    }
+
+    function openLightbox(idx) {
+        if (!lb || !lbStage) return;
+        currentIdx = (idx + PARCOURS_MEDIA.length) % PARCOURS_MEDIA.length;
+        const item = PARCOURS_MEDIA[currentIdx];
+
+        if (item.type === 'video') {
+            lbStage.innerHTML = `
+                <video src="${esc(item.src)}" controls autoplay playsinline></video>
+                <figcaption class="agal-lb-bar">
+                    <span>${esc(item.caption)}</span>
+                    <span>${currentIdx + 1} / ${PARCOURS_MEDIA.length}</span>
+                </figcaption>
+            `;
+            const v = lbStage.querySelector('video');
+            if (v) {
+                v.addEventListener('error', () => {
+                    lbStage.innerHTML = `
+                        <div class="lb-fallback">
+                            <p style="margin:0 0 14px;color:#fff">Ce navigateur ne décode pas ce format vidéo directement.</p>
+                            <a class="btn w" href="${esc(item.src)}" download>Télécharger la vidéo ↓</a>
+                        </div>
+                        <figcaption class="agal-lb-bar">
+                            <span>${esc(item.caption)}</span>
+                            <span>${currentIdx + 1} / ${PARCOURS_MEDIA.length}</span>
+                        </figcaption>
+                    `;
+                }, { once: true });
+            }
+        } else {
+            lbStage.innerHTML = `
+                <img src="${esc(item.src)}" alt="${esc(item.caption)}">
+                <figcaption class="agal-lb-bar">
+                    <span>${esc(item.caption)}</span>
+                    <span>${currentIdx + 1} / ${PARCOURS_MEDIA.length}</span>
+                </figcaption>
+            `;
+        }
+
+        lb.hidden = false;
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        if (!lb || !lbStage) return;
+        const vid = lbStage.querySelector('video');
+        if (vid) vid.pause();
+        lbStage.innerHTML = '';
+        lb.hidden = true;
+        document.body.style.overflow = '';
+    }
+
+    function bindLightboxTriggers(scope) {
+        scope.querySelectorAll('[data-lb-idx]').forEach(el => {
+            el.addEventListener('click', () => {
+                openLightbox(Number(el.dataset.lbIdx) || 0);
+            });
+        });
+    }
+
+    bindLightboxTriggers(document);
+    renderMosaic('all');
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            renderMosaic(btn.dataset.mf || 'all');
+        });
+    });
+
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    if (lbPrev) lbPrev.addEventListener('click', () => openLightbox(currentIdx - 1));
+    if (lbNext) lbNext.addEventListener('click', () => openLightbox(currentIdx + 1));
+    if (lb) {
+        lb.addEventListener('click', e => {
+            if (e.target === lb) closeLightbox();
+        });
+    }
+
+    document.addEventListener('keydown', e => {
+        if (!lb || lb.hidden) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') openLightbox(currentIdx - 1);
+        else if (e.key === 'ArrowRight') openLightbox(currentIdx + 1);
+    });
+
+    // Intégration avec ScrollReveal pour les chapitres et titres H3 de la page
+    if (window.ScrollReveal) {
+        window.ScrollReveal.FadeUp(document.querySelectorAll('.chapter'), {
+            className: 'sr-fade-up',
+            individual: true
+        });
+    }
+})();

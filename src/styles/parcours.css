@@ -1,0 +1,343 @@
+/* ==========================================================================
+   Page dédiée : En savoir plus sur moi / Parcours narratif
+   ========================================================================== */
+.parcours-hero {
+    min-height: 82vh;
+    padding: 156px 0 88px;
+}
+
+.parcours-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin-bottom: 24px;
+    transition: color .25s ease, transform .25s ease;
+}
+
+.parcours-back:hover {
+    color: var(--color-text);
+    transform: translateX(-3px);
+}
+
+.parcours-hero h1 {
+    max-width: 18ch;
+}
+
+.story-section {
+    background: var(--bg2);
+    padding: 112px 0;
+}
+
+.story-head {
+    max-width: 720px;
+    margin-bottom: 64px;
+}
+
+.story-head h2 {
+    margin-top: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Timeline verticale fluide & chapitres
+   -------------------------------------------------------------------------- */
+.timeline {
+    position: relative;
+    display: grid;
+    gap: 72px;
+    padding-left: 56px;
+}
+
+.timeline-rail {
+    position: absolute;
+    left: 19px;
+    top: 12px;
+    bottom: 12px;
+    width: 2px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.timeline-rail-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--color-text);
+    transform-origin: top center;
+    transform: scaleY(0);
+    transition: transform .12s linear;
+}
+
+.chapter {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 40px 56px;
+    align-items: start;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--line);
+}
+
+.chapter:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.chapter-node {
+    position: absolute;
+    left: -56px;
+    top: 2px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    color: var(--color-text-muted);
+    display: grid;
+    place-items: center;
+    font: 500 0.875rem var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    transition: background .35s ease, color .35s ease, border-color .35s ease, transform .35s ease;
+    z-index: 2;
+}
+
+.chapter.is-active .chapter-node {
+    background: var(--on);
+    color: var(--onx);
+    border-color: var(--on);
+    transform: scale(1.06);
+}
+
+.chapter-body {
+    display: grid;
+    gap: 16px;
+}
+
+.chapter-tag {
+    font: 500 0.8125rem var(--font-sans);
+    letter-spacing: .08em;
+    color: var(--color-text-muted);
+}
+
+.chapter-body h3 {
+    font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+    line-height: 1.1;
+    color: var(--color-text);
+}
+
+.chapter-body p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.72;
+    color: var(--color-text-muted);
+}
+
+/* Grilles médias des chapitres */
+.chapter-media {
+    display: grid;
+    gap: 16px;
+}
+
+.chapter-media.media-duo {
+    grid-template-columns: 1fr 1fr;
+}
+
+.chapter-media.media-trio {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.media-card {
+    margin: 0;
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surf);
+    aspect-ratio: 4 / 5;
+    cursor: pointer;
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), border-color .3s ease, box-shadow .35s ease;
+}
+
+.media-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--color-text);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, .26);
+}
+
+.media-card img,
+.media-card video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+
+.media-card:hover img,
+.media-card:hover video {
+    transform: scale(1.04);
+}
+
+.media-card figcaption {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: rgba(8, 8, 8, .72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #ffffff;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    opacity: .94;
+}
+
+.vid-play-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    background: rgba(10, 10, 10, .74);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #ffffff;
+    font: 500 12px var(--font-sans);
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+
+.media-card:hover .vid-play-pill {
+    background: #ffffff;
+    color: #0a0a0a;
+    transform: scale(1.04);
+}
+
+/* --------------------------------------------------------------------------
+   Médiathèque complète & filtres
+   -------------------------------------------------------------------------- */
+.mediatheque {
+    padding: 112px 0;
+}
+
+.mediatheque .story-head {
+    margin-bottom: 40px;
+}
+
+.media-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+}
+
+.media-filters button {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--color-text-muted);
+    font: 500 0.9375rem var(--font-sans);
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.media-filters button.on,
+.media-filters button:hover {
+    background: var(--on);
+    color: var(--onx);
+    border-color: var(--on);
+}
+
+.media-mosaic {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.media-mosaic .media-card {
+    aspect-ratio: 4 / 5;
+}
+
+/* Visionneuse plein écran vidéo + photo */
+#parcours-lb .agal-lb-stage video {
+    max-width: min(92vw, 1120px);
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    display: block;
+    background: #000;
+}
+
+.lb-fallback {
+    padding: 28px 32px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    background: rgba(20, 20, 20, .85);
+    color: #fff;
+    text-align: center;
+    max-width: 420px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive mobile & tablette
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+    .chapter {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .media-mosaic {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .parcours-hero {
+        min-height: auto;
+        padding: 120px 0 64px;
+    }
+
+    .story-section,
+    .mediatheque {
+        padding: 76px 0;
+    }
+
+    .timeline {
+        padding-left: 44px;
+        gap: 52px;
+    }
+
+    .timeline-rail {
+        left: 15px;
+    }
+
+    .chapter-node {
+        left: -44px;
+        width: 32px;
+        height: 32px;
+        font-size: 0.75rem;
+    }
+
+    .chapter-media.media-trio {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .media-mosaic {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+}
+
+@media (max-width: 520px) {
+    .chapter-media.media-duo,
+    .chapter-media.media-trio {
+        grid-template-columns: 1fr;
+    }
+}

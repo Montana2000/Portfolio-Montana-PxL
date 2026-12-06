@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>Mon parcours — Montana PxL (Fodé Mama Sada Dabo)</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+        <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="./src/styles/main.css">
+        <link rel="stylesheet" href="./src/styles/parcours.css">
+        <link rel="stylesheet" href="./src/styles/scroll-reveal.css">
+    </head>
+    <body class="parcours-page">
+        <header id="hd" class="s">
+            <a href="./" class="mono" aria-label="Montana PxL, accueil">
+                <span class="mono-av">
+                    <img src="./src/assets/images/portrait.jpg" alt="Montana PxL">
+                </span>
+                <span class="mono-name">Montana PxL</span>
+            </a>
+            <nav class="cap" id="nav" aria-label="Navigation principale">
+                <a href="./#accueil">Accueil</a>
+                <a href="./parcours.html" class="on">Parcours</a>
+                <a href="./#expertises">Expertises</a>
+                <a href="./projets.html">Projets</a>
+                <a href="./#contact">Contact</a>
+                <div class="nav-mobile-soc" aria-label="Réseaux sociaux">
+                    <a href="https://www.linkedin.com/in/fod%C3%A9-mama-sada-dabo-montana-023a94382/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    <a href="https://www.behance.net/fodmamasadadabo" target="_blank" rel="noopener noreferrer">Behance</a>
+                    <a href="https://www.instagram.com/p/DYIKsUEgjDq/?gwpx=a2lvMTN1a2k1cWJr" target="_blank" rel="noopener noreferrer">Instagram</a>
+                    <a href="https://wa.me/221786078797" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                </div>
+            </nav>
+            <div class="tools">
+                <a class="ib soc" href="https://www.linkedin.com/in/fod%C3%A9-mama-sada-dabo-montana-023a94382/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">in</a>
+                <a class="ib soc" href="https://www.behance.net/fodmamasadadabo" target="_blank" rel="noopener noreferrer" aria-label="Behance" title="Behance">Bē</a>
+                <a class="ib soc" href="https://www.instagram.com/p/DYIKsUEgjDq/?gwpx=a2lvMTN1a2k1cWJr" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">Ig</a>
+                <button class="ib" id="th" type="button" aria-label="Passer en mode clair" title="Mode clair / sombre">
+                    <span id="ti" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                    </span>
+                </button>
+                <button class="ib burger" id="bg" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
+                    <span class="burger-lines" aria-hidden="true"><i></i><i></i></span>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Hero éditorial -->
+            <section class="hero parcours-hero" id="haut">
+                <div class="blob b1"></div>
+                <div class="blob b2"></div>
+                <div class="blob b3"></div>
+                <div class="wrap">
+                    <a href="./#apropos" class="parcours-back">← Retour au portfolio</a>
+                    <span class="lbl">MON HISTOIRE · FODÉ MAMA SADA DABO</span>
+                    <h1>
+                        De l'exploration à la transmission, un parcours guidé <span class="accent">par le sens.</span>
+                    </h1>
+                    <p class="sub">
+                        Entre études, studio de musique, déclic numérique à la Sonatel Academy et passion du partage, voici comment chaque étape a façonné ma vision d'aujourd'hui.
+                    </p>
+                    <div class="btns">
+                        <a class="btn w" href="#histoire">Lire mon histoire</a>
+                        <a class="btn" href="#mediatheque">Photos &amp; vidéos</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chronologie narrative -->
+            <section class="story-section" id="histoire">
+                <div class="wrap">
+                    <div class="story-head">
+                        <span class="lbl">CHAPITRES DU PARCOURS</span>
+                        <h2>
+                            Chaque détour avait <span class="accent">sa raison d'être.</span>
+                        </h2>
+                    </div>
+
+                    <div class="timeline" id="timeline">
+                        <div class="timeline-rail" aria-hidden="true">
+                            <div class="timeline-rail-fill" id="timeline-rail-fill"></div>
+                        </div>
+
+                        <!-- Chapitre 01 -->
+                        <article class="chapter">
+                            <div class="chapter-node" aria-hidden="true">01</div>
+                            <div class="chapter-body">
+                                <span class="chapter-tag">LES FONDATIONS · BAC L2 · UCAD · UCAO / IMES</span>
+                                <h3>Chercher sa voie entre <span class="accent">savoirs et rigueur.</span></h3>
+                                <p>
+                                    Après l'obtention de mon baccalauréat en série L2, je n'avais pas encore une idée précise de la voie que je voulais suivre. Orienté en Géographie à l'Université Cheikh Anta Diop (UCAD), j'y ai passé une année d'observation avant de tenter une nouvelle direction : une Licence en Gestion des organisations à l'UCAO / IMES.
+                                </p>
+                                <p>
+                                    Ces expériences m'ont donné de vraies bases d'analyse, de méthode et de compréhension des organisations. Mais au fond de moi, une question restait intacte : où se trouvait le domaine capable de réunir tout ce que j'étais ?
+                                </p>
+                            </div>
+                            <div class="chapter-media media-duo">
+                                <figure class="media-card" data-lb-idx="0">
+                                    <img src="./src/assets/parcours/ucao-soutenance.jpg" alt="Soutenance et remise d'attestation à l'UCAO / IMES" loading="lazy">
+                                    <figcaption>UCAO / IMES — Passage devant le jury &amp; remise d'attestation</figcaption>
+                                </figure>
+                                <figure class="media-card" data-lb-idx="1">
+                                    <img src="./src/assets/parcours/ucao-diplome.jpg" alt="Portrait avec le diplôme de Licence en Gestion des organisations" loading="lazy">
+                                    <figcaption>Licence en Gestion des organisations — UCAO / IMES</figcaption>
+                                </figure>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 02 -->
+                        <article class="chapter">
+                            <div class="chapter-node" aria-hidden="true">02</div>
+                            <div class="chapter-body">
+                                <span class="chapter-tag">EN PARALLÈLE · ARTISTE COMPOSITEUR &amp; BEATMAKER</span>
+                                <h3>La musique comme <span class="accent">premier terrain d'expression.</span></h3>
+                                <p>
+                                    Parallèlement à mes études, je composais en tant qu'artiste et beatmaker. En studio, j'apprenais à sculpter des ambiances, à structurer un rythme, à écouter chaque détail et à transformer une intuition en œuvre concrète.
+                                </p>
+                                <p>
+                                    C'était une passion sincère, mais je continuais d'avancer dans le flou, partagé entre l'envie de poursuivre cette carrière musicale et le besoin de trouver un équilibre durable où déployer pleinement mon potentiel.
+                                </p>
+                            </div>
+                            <div class="chapter-media media-duo">
+                                <figure class="media-card" data-lb-idx="2">
+                                    <img src="./src/assets/parcours/studio-beatmaking.jpg" alt="Session en studio de composition et beatmaking" loading="lazy">
+                                    <figcaption>En studio — Composition &amp; création musicale</figcaption>
+                                </figure>
+                                <figure class="media-card is-video" data-lb-idx="3">
+                                    <video src="./src/assets/parcours/video-parcours-1.mp4" muted loop playsinline preload="metadata"></video>
+                                    <button type="button" class="vid-play-pill" aria-label="Lire la vidéo en plein écran">▶ Vidéo</button>
+                                    <figcaption>Immersion vidéo — Coulisses du parcours</figcaption>
+                                </figure>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 03 -->
+                        <article class="chapter">
+                            <div class="chapter-node" aria-hidden="true">03</div>
+                            <div class="chapter-body">
+                                <span class="chapter-tag">LE DÉCLIC · SONATEL ACADEMY · ORANGE DIGITAL CENTER</span>
+                                <h3>La révélation du <span class="accent">monde digital.</span></h3>
+                                <p>
+                                    Mon passage à la Sonatel Academy a été le véritable tournant. Cette formation m'a littéralement ouvert les yeux sur ce que je devais accomplir, tout en me forgeant sur le plan humain grâce au développement de solides soft skills.
+                                </p>
+                                <p>
+                                    Là-bas, j'ai découvert le digital et j'y ai pris goût immédiatement : concevoir des identités, imaginer des expériences, résoudre des problèmes concrets grâce au numérique. J'avais enfin trouvé ce qui m'animait profondément.
+                                </p>
+                            </div>
+                            <div class="chapter-media media-trio">
+                                <figure class="media-card" data-lb-idx="4">
+                                    <img src="./src/assets/images/gallery/galerie-02-odc-polo.jpg" alt="En formation à Orange Digital Center — Sonatel Academy" loading="lazy">
+                                    <figcaption>Sonatel Academy — Orange Digital Center</figcaption>
+                                </figure>
+                                <figure class="media-card" data-lb-idx="5">
+                                    <img src="./src/assets/images/gallery/galerie-04-sonatel-diplome.jpg" alt="Référent digital certifié devant Sonatel" loading="lazy">
+                                    <figcaption>Certification Référent Digital — Sonatel</figcaption>
+                                </figure>
+                                <figure class="media-card" data-lb-idx="6">
+                                    <img src="./src/assets/images/gallery/galerie-05-graduation.jpg" alt="Cérémonie de graduation Sonatel Academy P7" loading="lazy">
+                                    <figcaption>Cérémonie de graduation — Promotion P7</figcaption>
+                                </figure>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 04 -->
+                        <article class="chapter">
+                            <div class="chapter-node" aria-hidden="true">04</div>
+                            <div class="chapter-body">
+                                <span class="chapter-tag">CONVERGENCE · VISION SANS LIMITES</span>
+                                <h3>Tout relier grâce <span class="accent">au numérique.</span></h3>
+                                <p>
+                                    Avec le recul, j'ai compris que chacune de mes étapes précédentes avait sa valeur : la culture générale de la série L2, le sens du terrain acquis en Géographie, la rigueur organisationnelle de l'UCAO / IMES et la créativité façonnée en studio.
+                                </p>
+                                <p>
+                                    Dès que le digital s'associe à ces compétences, il déclenche des évolutions positives et multiplie les possibilités. Aujourd'hui, je ne me fixe plus aucune limite dans ce que je peux apprendre, explorer et bâtir.
+                                </p>
+                            </div>
+                            <div class="chapter-media media-duo">
+                                <figure class="media-card" data-lb-idx="7">
+                                    <img src="./src/assets/images/gallery/galerie-06-img5995.jpg" alt="Démonstration design graphique sur grand écran à Orange Digital Center" loading="lazy">
+                                    <figcaption>Design, direction artistique &amp; outils créatifs</figcaption>
+                                </figure>
+                                <figure class="media-card is-video" data-lb-idx="8">
+                                    <video src="./src/assets/parcours/video-parcours-2.mov" muted loop playsinline preload="metadata"></video>
+                                    <button type="button" class="vid-play-pill" aria-label="Lire la vidéo en plein écran">▶ Vidéo</button>
+                                    <figcaption>Atelier &amp; dynamique de groupe en vidéo</figcaption>
+                                </figure>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 05 -->
+                        <article class="chapter">
+                            <div class="chapter-node" aria-hidden="true">05</div>
+                            <div class="chapter-body">
+                                <span class="chapter-tag">AUJOURD'HUI · COACH FORMATEUR &amp; MASTERCLASSES</span>
+                                <h3>Fier du chemin, tourné vers <span class="accent">la transmission.</span></h3>
+                                <p>
+                                    Aujourd'hui, je suis profondément fier de ce parcours construit étape après étape, sans jamais renoncer à chercher du sens. Il m'a mené bien au-delà de mes attentes initiales.
+                                </p>
+                                <p>
+                                    En plus de concevoir des projets digitaux et des identités visuelles, j'ai la chance de transmettre à mon tour en dispensant des cours et en animant des masterclasses en tant que coach formateur — pour aider d'autres esprits curieux à trouver, eux aussi, leur propre déclic.
+                                </p>
+                            </div>
+                            <div class="chapter-media media-trio">
+                                <figure class="media-card" data-lb-idx="9">
+                                    <img src="./src/assets/parcours/masterclass-odc.jpg" alt="Masterclass et cours animés à Orange Digital Center" loading="lazy">
+                                    <figcaption>Masterclass &amp; accompagnement pratique en salle</figcaption>
+                                </figure>
+                                <figure class="media-card" data-lb-idx="10">
+                                    <img src="./src/assets/images/gallery/galerie-07-img6006.jpg" alt="Cohorte attentive lors d'une session de formation" loading="lazy">
+                                    <figcaption>Partage avec la cohorte</figcaption>
+                                </figure>
+                                <figure class="media-card is-video" data-lb-idx="11">
+                                    <video src="./src/assets/parcours/video-parcours-3.mp4" muted loop playsinline preload="metadata"></video>
+                                    <button type="button" class="vid-play-pill" aria-label="Lire la vidéo en plein écran">▶ Vidéo</button>
+                                    <figcaption>Extrait de session — Transmission &amp; coaching</figcaption>
+                                </figure>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Médiathèque complète cliquable -->
+            <section class="mediatheque" id="mediatheque">
+                <div class="wrap">
+                    <div class="story-head">
+                        <span class="lbl">MÉDIATHÈQUE DU PARCOURS</span>
+                        <h2>
+                            En images et <span class="accent">en mouvement.</span>
+                        </h2>
+                        <div class="media-filters" role="group" aria-label="Filtrer la médiathèque">
+                            <button type="button" class="on" data-mf="all">Tout voir (12)</button>
+                            <button type="button" data-mf="image">Photos (9)</button>
+                            <button type="button" data-mf="video">Vidéos (3)</button>
+                        </div>
+                    </div>
+                    <div class="media-mosaic" id="media-mosaic"></div>
+                </div>
+            </section>
+
+            <!-- CTA finale -->
+            <section class="cta">
+                <div class="blob b1"></div>
+                <div class="blob b2"></div>
+                <div class="wrap">
+                    <h2>
+                        Et si nous écrivions <span class="accent">la suite ensemble ?</span>
+                    </h2>
+                    <div class="btns">
+                        <a class="btn w" href="./#contact">Discutons de votre projet</a>
+                        <a class="btn" href="./projets.html">Voir tous mes projets</a>
+                    </div>
+                    <p><a href="mailto:fodemamasadadabo@gmail.com">fodemamasadadabo@gmail.com</a></p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="wrap">
+                <div class="fg">
+                    <div>
+                        <a href="./" class="mono" aria-label="Montana PxL, accueil">
+                            <span class="mono-av">
+                                <img src="./src/assets/images/portrait.jpg" alt="Montana PxL">
+                            </span>
+                            <span class="mono-name">Montana PxL</span>
+                        </a>
+                        <p class="tag">Créer avec intention. Concevoir <span class="accent">avec sens.</span></p>
+                    </div>
+                    <div>
+                        <h4>Navigation</h4>
+                        <a href="./#accueil">Accueil</a>
+                        <a href="./parcours.html">Mon parcours</a>
+                        <a href="./#expertises">Expertises</a>
+                        <a href="./projets.html">Projets</a>
+                        <a href="./#contact">Contact</a>
+                    </div>
+                    <div>
+                        <h4>Réseaux</h4>
+                        <div class="f-icons">
+                            <a href="https://www.linkedin.com/in/fod%C3%A9-mama-sada-dabo-montana-023a94382/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                                </svg>
+                            </a>
+                            <a href="https://www.behance.net/fodmamasadadabo" target="_blank" rel="noopener noreferrer" aria-label="Behance" title="Behance">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M22 7h-7v-2h7v2zm1.726 10c-.442 1.297-2.029 3-5.101 3-3.074 0-5.564-1.729-5.564-5.675 0-3.91 2.325-5.92 5.466-5.92 3.082 0 4.964 1.782 5.375 4.426.078.506.109 1.188.095 2.14H15.97c.13 3.211 3.483 3.312 4.588 2.029h3.168zm-7.686-4h4.965c-.105-1.547-1.136-2.219-2.477-2.219-1.466 0-2.277.768-2.488 2.219zm-9.574 6.988H0V5.021h6.953c5.476.081 5.58 5.444 2.72 6.906 3.461 1.26 3.577 8.061-3.207 8.061zM3 11h3.584c2.508 0 2.906-3-.312-3H3v3zm3.391 3H3v3.016h3.341c3.055 0 2.868-3.016.05-3.016z"/>
+                                </svg>
+                            </a>
+                            <a href="https://www.instagram.com/p/DYIKsUEgjDq/?gwpx=a2lvMTN1a2k1cWJr" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.8"/>
+                                    <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/>
+                                    <circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/>
+                                </svg>
+                            </a>
+                            <a href="https://wa.me/221786078797" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp : +221 78 607 87 97">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.75 14.08c-.24.67-1.39 1.28-1.93 1.36-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.65.49.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.36Z"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4>Coordonnées</h4>
+                        <ul class="f-coord">
+                            <li>
+                                <a href="mailto:fodemamasadadabo@gmail.com">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                        <path d="m3 7 9 6 9-6"/>
+                                    </svg>
+                                    <span>fodemamasadadabo@gmail.com</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://wa.me/221786078797" target="_blank" rel="noopener noreferrer">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.75 14.08c-.24.67-1.39 1.28-1.93 1.36-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.65.49.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.36Z"/>
+                                    </svg>
+                                    <span>+221 78 607 87 97</span>
+                                </a>
+                            </li>
+                            <li>Dakar, Sénégal</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="copy">
+                    <span>© 2026 Fodé Dabo. Tous droits réservés.</span>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Visionneuse plein écran photos & vidéos -->
+        <div class="agal-lb" id="parcours-lb" hidden role="dialog" aria-modal="true" aria-label="Aperçu plein écran du parcours">
+            <button type="button" class="agal-lb-close" id="p-lb-close" aria-label="Fermer l'aperçu">✕</button>
+            <button type="button" class="agal-lb-nav agal-lb-prev" id="p-lb-prev" aria-label="Élément précédent">←</button>
+            <figure class="agal-lb-stage" id="p-lb-stage"></figure>
+            <button type="button" class="agal-lb-nav agal-lb-next" id="p-lb-next" aria-label="Élément suivant">→</button>
+        </div>
+
+        <script src="./src/scripts/scroll-constants.js" defer></script>
+        <script src="./src/scripts/scroll-reveal.js" defer></script>
+        <script src="./src/scripts/parcours.js" defer></script>
+    </body>
+</html>

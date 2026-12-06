@@ -5,7 +5,7 @@
   "outputDirectory": ".",
   "functions": {
     "api/contact.mjs": {
-      "excludeFiles": "{src/**,admin.html,index.html,projet.html,projets.html,local-server.mjs}"
+      "excludeFiles": "{src/**,admin.html,index.html,parcours.html,projet.html,projets.html,local-server.mjs}"
     }
   }
 }

@@ -41,6 +41,7 @@ const MIME_TYPES = {
     '.gif': 'image/gif',
     '.svg': 'image/svg+xml',
     '.mp4': 'video/mp4',
+    '.mov': 'video/quicktime',
     '.webm': 'video/webm',
     '.ico': 'image/x-icon'
 };
