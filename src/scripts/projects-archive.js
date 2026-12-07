@@ -292,5 +292,61 @@
     };
 
     renderPills();
+
+    let restoreArchiveY = null;
+    try {
+        if (sessionStorage.getItem('portfolio_restore_return') === '1') {
+            const rawCtx = sessionStorage.getItem('portfolio_return_context');
+            const ctx = rawCtx ? JSON.parse(rawCtx) : null;
+            if (ctx && ctx.page === 'archive') {
+                sessionStorage.removeItem('portfolio_restore_return');
+                if (ctx.cat && (ctx.cat === 'all' || categories.includes(ctx.cat))) {
+                    activeCategory = ctx.cat;
+                }
+                if (ctx.view === 'grouped' || ctx.view === 'grid') {
+                    activeView = ctx.view;
+                    document.querySelectorAll('.view-switch button').forEach(b => {
+                        b.classList.toggle('on', b.dataset.view === activeView);
+                    });
+                }
+                if (ctx.sort) {
+                    activeSort = ctx.sort;
+                    sortEl.value = activeSort;
+                }
+                if (typeof ctx.search === 'string') {
+                    searchQuery = ctx.search;
+                    searchEl.value = searchQuery;
+                }
+                renderPills();
+                restoreArchiveY = Math.max(0, Number(ctx.scrollY) || 0);
+            }
+        }
+    } catch {}
+
     renderContent();
+
+    if (restoreArchiveY !== null) {
+        const restoreScroll = () => window.scrollTo({ top: restoreArchiveY, behavior: 'instant' });
+        requestAnimationFrame(() => {
+            restoreScroll();
+            requestAnimationFrame(restoreScroll);
+        });
+        window.addEventListener('load', restoreScroll, { once: true });
+    }
+
+    contentEl.addEventListener('click', e => {
+        const card = e.target.closest('a.card[href*="projet.html"]');
+        if (!card) return;
+        try {
+            sessionStorage.setItem('portfolio_return_context', JSON.stringify({
+                page: 'archive',
+                href: window.location.pathname + window.location.search,
+                scrollY: Math.round(window.scrollY),
+                cat: activeCategory,
+                view: activeView,
+                sort: activeSort,
+                search: searchQuery
+            }));
+        } catch {}
+    });
 })();

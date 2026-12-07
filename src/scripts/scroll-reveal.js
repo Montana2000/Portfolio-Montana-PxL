@@ -517,7 +517,18 @@
         if (archSummary) wrapFirstNumberForCountUp(archSummary);
     }
 
+    function bindAntiZoom() {
+        const prevent = e => e.preventDefault();
+        document.addEventListener('gesturestart', prevent, { passive: false });
+        document.addEventListener('gesturechange', prevent, { passive: false });
+        document.addEventListener('gestureend', prevent, { passive: false });
+        document.addEventListener('touchmove', e => {
+            if (e.touches && e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+    }
+
     function init() {
+        bindAntiZoom();
         bindHeroSequence();
         bindPageElements(document);
         NavPill(document.getElementById('nav') || document.querySelector('header nav.cap'));

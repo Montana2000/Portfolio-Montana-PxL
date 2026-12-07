@@ -19,8 +19,6 @@
     --onx: #0a0a0a;
     --glow: .5;
     box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 :root[data-theme="light"] {
@@ -50,17 +48,41 @@
 }
 
 html {
+    background: var(--bg);
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 body {
     margin: 0;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100dvh;
+    position: relative;
     background: var(--bg);
     color: var(--color-text);
     font: 400 18px/1.65 var(--font-sans);
     transition: background .4s, color .4s;
     overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+}
+
+main,
+section,
+footer {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
 }
 
 h1,
@@ -1754,23 +1776,46 @@ footer a:hover {
 
 @media (max-width: 900px) {
     .wrap {
-        padding: 0 20px;
+        width: 100%;
+        max-width: 100%;
+        padding: 0 16px;
+    }
+
+    .wrap > *,
+    .grid > *,
+    .about > *,
+    .contact > *,
+    .fg > *,
+    .exp > *,
+    .steps > *,
+    .stats-grid > * {
+        min-width: 0;
     }
 
     section {
-        padding: 88px 0;
+        padding: 84px 0;
     }
 
-    header {
-        padding: 12px 16px;
-        gap: 12px;
-    }
-
+    header,
     header.s {
-        margin: 8px 12px;
-        padding: 8px 10px 8px 12px;
-        border-radius: 999px;
-        width: calc(100% - 24px);
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-top: 0;
+        border-bottom: 1px solid var(--line);
+        background: var(--pill);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        gap: 10px;
+        transition: background .3s, border-color .3s;
     }
 
     .mono {
@@ -1800,7 +1845,7 @@ footer a:hover {
 
     nav.cap {
         position: fixed;
-        top: calc(70px + env(safe-area-inset-top, 0px));
+        top: calc(64px + env(safe-area-inset-top, 0px));
         left: 12px;
         right: 12px;
         z-index: 35;
@@ -1889,6 +1934,22 @@ footer a:hover {
         grid-template-columns: 1fr 1fr;
     }
 
+    .f-coord a {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    footer {
+        padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+    }
+
     .marquee {
         margin-top: 36px;
         padding: 18px 0;
@@ -1909,6 +1970,23 @@ footer a:hover {
     .tool-ico {
         width: 36px;
         height: 36px;
+    }
+}
+
+@media (max-width: 600px) {
+    .fg {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .info-links {
+        justify-content: flex-start;
     }
 }
 

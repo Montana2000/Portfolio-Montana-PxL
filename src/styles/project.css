@@ -42,6 +42,33 @@
     min-height: 85vh;
 }
 
+.proj-back-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.proj-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--pill);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--tx);
+    font: 500 0.875rem var(--font-sans);
+    transition: border-color .25s ease, color .25s ease, transform .25s ease, background .25s ease;
+}
+
+.proj-back-btn:hover {
+    border-color: var(--ac);
+    color: var(--ac);
+    transform: translateX(-3px);
+}
+
 /* Pilules supérieures façon inspiration */
 .proj-top-pills {
     display: flex;
@@ -683,11 +710,13 @@
 
 @media (max-width: 900px) {
     .proj-main {
-        padding: 100px 0 64px;
+        padding: 92px 0 64px;
     }
 
     .folder-btn {
-        height: 300px;
+        width: 100%;
+        max-width: 420px;
+        height: 290px;
     }
 
     .fan-card {
@@ -696,11 +725,11 @@
     }
 
     .fan-card.pos-1 {
-        transform: translate(-76px, 12px) rotate(-10deg) scale(.94);
+        transform: translate(-66px, 12px) rotate(-10deg) scale(.94);
     }
 
     .fan-card.pos-2 {
-        transform: translate(76px, 14px) rotate(10deg) scale(.94);
+        transform: translate(66px, 14px) rotate(10deg) scale(.94);
     }
 
     .cards-stage {

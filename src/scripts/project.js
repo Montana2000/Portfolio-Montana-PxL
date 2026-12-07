@@ -99,14 +99,54 @@
     const project = idx >= 0 ? projects[idx] : null;
     const container = document.getElementById('proj-root');
 
+    const resolveReturnTarget = () => {
+        try {
+            const raw = sessionStorage.getItem('portfolio_return_context');
+            const ctx = raw ? JSON.parse(raw) : null;
+            if (ctx && ctx.href) {
+                return { href: ctx.href, label: '← Retour', isSavedOrigin: true };
+            }
+        } catch {}
+        try {
+            if (document.referrer) {
+                const ref = new URL(document.referrer);
+                if (ref.origin === window.location.origin && !/\/projet(?:\.html)?$/i.test(ref.pathname)) {
+                    return { href: ref.href, label: '← Retour', useHistoryBack: true };
+                }
+            }
+        } catch {}
+        return { href: './#projets', label: '← Retour' };
+    };
+
+    const returnTarget = resolveReturnTarget();
+
+    const bindBackTrigger = el => {
+        if (!el) return;
+        el.href = returnTarget.href;
+        el.textContent = returnTarget.label;
+        el.addEventListener('click', e => {
+            if (returnTarget.isSavedOrigin) {
+                e.preventDefault();
+                try { sessionStorage.setItem('portfolio_restore_return', '1'); } catch {}
+                window.location.href = returnTarget.href;
+            } else if (returnTarget.useHistoryBack && window.history.length > 1) {
+                e.preventDefault();
+                window.history.back();
+            }
+        });
+    };
+
+    bindBackTrigger(document.getElementById('nav-back-link'));
+
     if (!project) {
         container.innerHTML = `
             <div class="proj-empty">
                 <h1>Projet <span class="accent">introuvable.</span></h1>
                 <p>Ce projet n'existe plus ou a été masqué.</p>
-                <a class="btn w" href="./#projets">Retourner au portfolio</a>
+                <a class="btn w" id="btn-back-empty" href="${esc(returnTarget.href)}">${esc(returnTarget.label)}</a>
             </div>
         `;
+        bindBackTrigger(document.getElementById('btn-back-empty'));
         return;
     }
 
@@ -174,6 +214,10 @@
     const nextProject = projects.length > 1 ? projects[(idx + 1) % projects.length] : null;
 
     container.innerHTML = `
+        <div class="proj-back-bar">
+            <a href="${esc(returnTarget.href)}" class="proj-back-btn" id="btn-back-exact">${esc(returnTarget.label)}</a>
+        </div>
+
         <div class="proj-top-pills">
             <a href="./#apropos" class="top-pill">
                 <img src="${esc(portraitUrl)}" alt="Fodé Dabo">
@@ -222,7 +266,7 @@
 
             <div class="folder-controls">
                 <button type="button" class="btn w" id="btn-toggle-folder">Ouvrir le dossier</button>
-                <a class="btn" href="./projets.html">← Tous les projets</a>
+                <a class="btn" id="btn-back-folder" href="${esc(returnTarget.href)}">${esc(returnTarget.label)}</a>
             </div>
         </section>
 
@@ -280,6 +324,12 @@
             </nav>
         ` : ''}
     `;
+
+    // ------------------------------------------------------------------------
+    // Boutons retour vers la page exacte d'origine
+    // ------------------------------------------------------------------------
+    bindBackTrigger(document.getElementById('btn-back-exact'));
+    bindBackTrigger(document.getElementById('btn-back-folder'));
 
     // ------------------------------------------------------------------------
     // Animation d'ouverture du dossier & placement successif des cartes

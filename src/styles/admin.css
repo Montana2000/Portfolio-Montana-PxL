@@ -55,9 +55,20 @@
     display: none !important;
 }
 
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 body {
     margin: 0;
-    min-height: 100vh;
+    min-height: 100dvh;
     background: var(--bg);
     color: var(--tx);
     font: 400 15px/1.55 Inter, system-ui, sans-serif;

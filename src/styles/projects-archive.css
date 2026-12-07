@@ -197,9 +197,20 @@
         justify-content: flex-start;
     }
 
+    .view-switch {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
     #arch-search,
     #arch-sort {
         width: 100%;
+        min-width: 0;
+        font-size: 16px;
+    }
+
+    .arch-grid > * {
+        min-width: 0;
     }
 
     .arch-grid {

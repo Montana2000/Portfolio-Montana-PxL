@@ -80,30 +80,69 @@
             `;
         }).join('');
 
-        document.querySelectorAll('.pillrow button').forEach(btn => {
-            btn.onclick = () => {
-                document.querySelectorAll('.pillrow button').forEach(x => x.classList.remove('on'));
-                btn.classList.add('on');
-                let visibleCount = 0;
-                grid.querySelectorAll('.card').forEach(card => {
-                    const hide = btn.dataset.f !== 'all' && card.dataset.c !== btn.dataset.f;
-                    card.classList.toggle('hide', hide);
-                    if (!hide) visibleCount++;
-                });
-                let emptyHint = document.getElementById('pg-empty-hint');
-                if (!visibleCount && btn.dataset.f !== 'all') {
-                    if (!emptyHint) {
-                        emptyHint = document.createElement('p');
-                        emptyHint.id = 'pg-empty-hint';
-                        emptyHint.style.gridColumn = '1 / -1';
-                        grid.appendChild(emptyHint);
-                    }
-                    emptyHint.innerHTML = `Aucun projet de cette catégorie n'est épinglé sur l'accueil. <a href="./projets.html?cat=${encodeURIComponent(btn.dataset.f)}" style="color:var(--ac);text-decoration:underline">Voir dans tous les projets →</a>`;
-                } else if (emptyHint) {
-                    emptyHint.remove();
+        let activeHomeFilter = 'all';
+
+        const applyHomeFilter = filterVal => {
+            activeHomeFilter = filterVal || 'all';
+            document.querySelectorAll('.pillrow button').forEach(x => {
+                x.classList.toggle('on', x.dataset.f === activeHomeFilter);
+            });
+            let visibleCount = 0;
+            grid.querySelectorAll('.card').forEach(card => {
+                const hide = activeHomeFilter !== 'all' && card.dataset.c !== activeHomeFilter;
+                card.classList.toggle('hide', hide);
+                if (!hide) visibleCount++;
+            });
+            let emptyHint = document.getElementById('pg-empty-hint');
+            if (!visibleCount && activeHomeFilter !== 'all') {
+                if (!emptyHint) {
+                    emptyHint = document.createElement('p');
+                    emptyHint.id = 'pg-empty-hint';
+                    emptyHint.style.gridColumn = '1 / -1';
+                    grid.appendChild(emptyHint);
                 }
-            };
+                emptyHint.innerHTML = `Aucun projet de cette catégorie n'est épinglé sur l'accueil. <a href="./projets.html?cat=${encodeURIComponent(activeHomeFilter)}" style="color:var(--ac);text-decoration:underline">Voir dans tous les projets →</a>`;
+            } else if (emptyHint) {
+                emptyHint.remove();
+            }
+        };
+
+        document.querySelectorAll('.pillrow button').forEach(btn => {
+            btn.onclick = () => applyHomeFilter(btn.dataset.f);
         });
+
+        grid.addEventListener('click', e => {
+            const card = e.target.closest('a.card[href*="projet.html"]');
+            if (!card) return;
+            try {
+                sessionStorage.setItem('portfolio_return_context', JSON.stringify({
+                    page: 'home',
+                    href: window.location.pathname + window.location.search,
+                    scrollY: Math.round(window.scrollY),
+                    filter: activeHomeFilter
+                }));
+            } catch {}
+        });
+
+        try {
+            if (sessionStorage.getItem('portfolio_restore_return') === '1') {
+                const rawCtx = sessionStorage.getItem('portfolio_return_context');
+                const ctx = rawCtx ? JSON.parse(rawCtx) : null;
+                if (ctx && ctx.page === 'home') {
+                    sessionStorage.removeItem('portfolio_restore_return');
+                    if (ctx.filter && ctx.filter !== 'all') {
+                        applyHomeFilter(ctx.filter);
+                    }
+                    const targetY = Math.max(0, Number(ctx.scrollY) || 0);
+                    const restoreScroll = () => window.scrollTo({ top: targetY, behavior: 'instant' });
+                    requestAnimationFrame(() => {
+                        restoreScroll();
+                        requestAnimationFrame(restoreScroll);
+                    });
+                    window.addEventListener('load', restoreScroll, { once: true });
+                }
+            }
+        } catch {}
     }
 
     // ------------------------------------------------------------------------
