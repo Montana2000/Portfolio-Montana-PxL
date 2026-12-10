@@ -187,6 +187,37 @@
         });
     }
 
+    const toThumbUrl = url => {
+        if (!url || !url.startsWith('./src/assets/uploads/') || !/\.webp$/i.test(url)) return url;
+        return `./src/assets/thumbs/${url.slice('./src/assets/uploads/'.length)}`;
+    };
+
+    const hydrateDeckImages = scope => {
+        if (!scope) return;
+        scope.querySelectorAll('img.fade-img').forEach(img => {
+            const box = img.closest('.deal-frame, .fan-card');
+            const markLoaded = () => {
+                img.classList.add('is-loaded');
+                if (box) box.classList.remove('img-shimmer');
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                markLoaded();
+                return;
+            }
+            if (box) box.classList.add('img-shimmer');
+            img.addEventListener('load', markLoaded, { once: true });
+            img.addEventListener('error', () => {
+                if (img.dataset.fb) {
+                    const fb = img.dataset.fb;
+                    delete img.dataset.fb;
+                    img.src = fb;
+                } else {
+                    markLoaded();
+                }
+            });
+        });
+    };
+
     // Cartes affichées en éventail dans le dossier (jusqu'à 3)
     const fanCards = cards.slice(0, 3);
     const renderCardMedia = (card, useCoverCrop = false) => {
@@ -199,7 +230,9 @@
         if (card.type === 'video') {
             return `<video src="${esc(card.url)}" muted loop autoplay playsinline${styleAttr}></video>`;
         }
-        return `<img src="${esc(card.url)}" alt="${esc(card.caption || project.title)}" loading="lazy" decoding="async"${styleAttr}>`;
+        const thumbSrc = toThumbUrl(card.url);
+        const fbAttr = thumbSrc !== card.url ? ` data-fb="${esc(card.url)}"` : '';
+        return `<img class="fade-img" src="${esc(thumbSrc)}"${fbAttr} alt="${esc(card.caption || project.title)}" loading="eager" decoding="sync"${styleAttr}>`;
     };
 
     const tags = (project.tagsLabel || '')
@@ -330,6 +363,15 @@
     // ------------------------------------------------------------------------
     bindBackTrigger(document.getElementById('btn-back-exact'));
     bindBackTrigger(document.getElementById('btn-back-folder'));
+    hydrateDeckImages(container);
+
+    // Précharger immédiatement toutes les vignettes du projet avant même le clic sur le dossier
+    cards.forEach(c => {
+        if (c.type === 'image' && c.url) {
+            const pre = new Image();
+            pre.src = toThumbUrl(c.url);
+        }
+    });
 
     // ------------------------------------------------------------------------
     // Animation d'ouverture du dossier & placement successif des cartes
@@ -371,6 +413,7 @@
         folderHint.querySelector('span').textContent = 'Touchez une carte ci-dessous pour voir la photo en entier';
 
         deckSection.hidden = false;
+        hydrateDeckImages(deckSection);
         dealCards.forEach(c => c.classList.remove('dealt'));
 
         if (window.ScrollReveal) {

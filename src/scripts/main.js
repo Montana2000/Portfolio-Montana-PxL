@@ -32,8 +32,39 @@
         allBtn.textContent = `Voir tous mes projets (${allVisibleProjects.length})`;
     }
 
+    const toThumbUrl = url => {
+        if (!url || !url.startsWith('./src/assets/uploads/') || !/\.webp$/i.test(url)) return url;
+        return `./src/assets/thumbs/${url.slice('./src/assets/uploads/'.length)}`;
+    };
+
+    const hydrateCardImages = scope => {
+        if (!scope) return;
+        scope.querySelectorAll('img.fade-img').forEach(img => {
+            const box = img.closest('.th');
+            const markLoaded = () => {
+                img.classList.add('is-loaded');
+                if (box) box.classList.remove('img-shimmer');
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                markLoaded();
+                return;
+            }
+            if (box) box.classList.add('img-shimmer');
+            img.addEventListener('load', markLoaded, { once: true });
+            img.addEventListener('error', () => {
+                if (img.dataset.fb) {
+                    const fb = img.dataset.fb;
+                    delete img.dataset.fb;
+                    img.src = fb;
+                } else {
+                    markLoaded();
+                }
+            });
+        });
+    };
+
     if (grid) {
-        grid.innerHTML = projects.map(p => {
+        grid.innerHTML = projects.map((p, idx) => {
             const hasVideoCover = p.cover && (p.coverType === 'video' || /\.(mp4|webm)$/i.test(p.cover));
             const mediaStyle = [
                 `object-fit:${p.coverFit === 'contain' ? 'contain' : 'cover'}`,
@@ -46,10 +77,13 @@
                 ? ` style="aspect-ratio:${esc(p.coverAspect)}"`
                 : '';
 
+            const thumbSrc = toThumbUrl(p.cover);
+            const fbAttr = thumbSrc !== p.cover ? ` data-fb="${esc(p.cover)}"` : '';
+            const eagerAttr = idx < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
             const thumbMedia = p.cover
                 ? (hasVideoCover
                     ? `<video src="${esc(p.cover)}" muted loop autoplay playsinline style="${mediaStyle}"></video>`
-                    : `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" decoding="async" style="${mediaStyle}">`)
+                    : `<img class="fade-img" src="${esc(thumbSrc)}"${fbAttr} alt="${esc(p.title)}" ${eagerAttr} decoding="async" style="${mediaStyle}">`)
                 : `<div style="background:${esc(p.gradient || 'linear-gradient(135deg,#1d2a6b,#4a1f6e)')}"></div>`;
 
             const badgeHtml = p.badge ? `<span>${esc(p.badge)}</span>` : '';
@@ -79,6 +113,8 @@
                 </a>
             `;
         }).join('');
+
+        hydrateCardImages(grid);
 
         let activeHomeFilter = 'all';
 

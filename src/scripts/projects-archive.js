@@ -157,7 +157,38 @@
         }
     }
 
-    function renderCardHtml(p) {
+    const toThumbUrl = url => {
+        if (!url || !url.startsWith('./src/assets/uploads/') || !/\.webp$/i.test(url)) return url;
+        return `./src/assets/thumbs/${url.slice('./src/assets/uploads/'.length)}`;
+    };
+
+    const hydrateCardImages = scope => {
+        if (!scope) return;
+        scope.querySelectorAll('img.fade-img').forEach(img => {
+            const box = img.closest('.th');
+            const markLoaded = () => {
+                img.classList.add('is-loaded');
+                if (box) box.classList.remove('img-shimmer');
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                markLoaded();
+                return;
+            }
+            if (box) box.classList.add('img-shimmer');
+            img.addEventListener('load', markLoaded, { once: true });
+            img.addEventListener('error', () => {
+                if (img.dataset.fb) {
+                    const fb = img.dataset.fb;
+                    delete img.dataset.fb;
+                    img.src = fb;
+                } else {
+                    markLoaded();
+                }
+            });
+        });
+    };
+
+    function renderCardHtml(p, idx = 99) {
         const hasVideoCover = p.cover && (p.coverType === 'video' || /\.(mp4|webm)$/i.test(p.cover));
         const mediaStyle = [
             `object-fit:${p.coverFit === 'contain' ? 'contain' : 'cover'}`,
@@ -170,10 +201,13 @@
             ? ` style="aspect-ratio:${esc(p.coverAspect)}"`
             : '';
 
+        const thumbSrc = toThumbUrl(p.cover);
+        const fbAttr = thumbSrc !== p.cover ? ` data-fb="${esc(p.cover)}"` : '';
+        const eagerAttr = idx < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
         const thumbMedia = p.cover
             ? (hasVideoCover
                 ? `<video src="${esc(p.cover)}" muted loop autoplay playsinline style="${mediaStyle}"></video>`
-                : `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" decoding="async" style="${mediaStyle}">`)
+                : `<img class="fade-img" src="${esc(thumbSrc)}"${fbAttr} alt="${esc(p.title)}" ${eagerAttr} decoding="async" style="${mediaStyle}">`)
             : `<div style="background:${esc(p.gradient || 'linear-gradient(135deg,#1d2a6b,#4a1f6e)')}"></div>`;
 
         const photoCount = (p.cover ? 1 : 0) + (Array.isArray(p.gallery) ? p.gallery.filter(g => g?.url && g.url !== p.cover).length : 0);
@@ -239,6 +273,7 @@
             return;
         }
 
+        let globalCardIdx = 0;
         if (activeView === 'grouped' && activeCategory === 'all') {
             const groupsHtml = categories
                 .map((cat, idx) => {
@@ -254,7 +289,7 @@
                                 <span class="cat-count">${items.length} projet${items.length > 1 ? 's' : ''}</span>
                             </div>
                             <div class="arch-grid">
-                                ${items.map(renderCardHtml).join('')}
+                                ${items.map(p => renderCardHtml(p, globalCardIdx++)).join('')}
                             </div>
                         </section>
                     `;
@@ -264,8 +299,10 @@
 
             contentEl.innerHTML = `<div class="arch-groups">${groupsHtml}</div>`;
         } else {
-            contentEl.innerHTML = `<div class="arch-grid">${list.map(renderCardHtml).join('')}</div>`;
+            contentEl.innerHTML = `<div class="arch-grid">${list.map(p => renderCardHtml(p, globalCardIdx++)).join('')}</div>`;
         }
+
+        hydrateCardImages(contentEl);
 
         if (window.ScrollReveal) {
             window.ScrollReveal.refresh(contentEl);

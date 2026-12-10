@@ -23,6 +23,7 @@ const SMTP_JSON_FILE = path.join(SERVER_DATA_DIR, 'smtp.json');
 const PDFS_DIR = path.join(SERVER_DATA_DIR, 'pdfs');
 const PROJECTS_JS_FILE = path.join(__dirname, 'src', 'data', 'projects.js');
 const UPLOADS_DIR = path.join(__dirname, 'src', 'assets', 'uploads');
+const THUMBS_DIR = path.join(__dirname, 'src', 'assets', 'thumbs');
 
 const SESSION_COOKIE = 'fd_admin_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -147,6 +148,7 @@ const DEFAULT_CONFIG = {
 const PUBLISH_PATHS = [
     'src/data/projects.js',
     'src/assets/uploads',
+    'src/assets/thumbs',
     'src/assets/images'
 ];
 
@@ -303,6 +305,7 @@ function scheduleAutoPublish(config, reason) {
 async function ensureStorage() {
     await fs.mkdir(SERVER_DATA_DIR, { recursive: true });
     await fs.mkdir(UPLOADS_DIR, { recursive: true });
+    await fs.mkdir(THUMBS_DIR, { recursive: true });
     await fs.mkdir(PDFS_DIR, { recursive: true });
 
     try {
@@ -725,6 +728,10 @@ async function handleApi(req, res, urlPath) {
         const optimized = await maybeOptimizeRasterUpload(rawBuf, filename, ext, 1600, 82);
         const destPath = path.join(UPLOADS_DIR, optimized.filename);
         await fs.writeFile(destPath, optimized.buffer);
+        if (optimized.ext === '.webp') {
+            const thumb = await maybeOptimizeRasterUpload(optimized.buffer, optimized.filename, '.webp', 720, 76);
+            await fs.writeFile(path.join(THUMBS_DIR, optimized.filename), thumb.buffer).catch(() => {});
+        }
         return sendJson(res, 200, {
             ok: true,
             url: `./src/assets/uploads/${optimized.filename}`,
@@ -790,6 +797,10 @@ async function handleApi(req, res, urlPath) {
             return sendJson(res, 403, { error: 'Chemin invalide.' });
         }
         await fs.unlink(target);
+        const thumbTarget = path.resolve(THUMBS_DIR, filename);
+        if (thumbTarget.startsWith(THUMBS_DIR + path.sep)) {
+            await fs.unlink(thumbTarget).catch(() => {});
+        }
         const config = { ...DEFAULT_CONFIG, ...(await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG)) };
         const deploy = scheduleAutoPublish(config, `Suppression média (${filename})`);
         return sendJson(res, 200, { ok: true, deploy });
