@@ -331,9 +331,40 @@
             const okTitle = document.getElementById('ok-title');
             const okMsg = document.getElementById('ok-msg');
             const okExtra = document.getElementById('ok-extra');
+            const okPopup = document.getElementById('ok-popup');
+            const okPopupTitle = document.getElementById('ok-popup-title');
+            const okPopupMsg = document.getElementById('ok-popup-msg');
+            const okPopupClose = document.getElementById('ok-popup-close');
+
+            const hidePopup = () => {
+                if (!okPopup || okPopup.hidden) return;
+                clearTimeout(window.__okPopupTimer);
+                clearTimeout(window.__okPopupCleanup);
+                okPopup.classList.remove('is-open');
+                okPopup.classList.add('is-leaving');
+                window.__okPopupCleanup = setTimeout(() => {
+                    okPopup.hidden = true;
+                    okPopup.classList.remove('is-leaving');
+                }, 360);
+            };
+
+            const showPopup = (title, msg) => {
+                if (!okPopup) return;
+                clearTimeout(window.__okPopupTimer);
+                clearTimeout(window.__okPopupCleanup);
+                okPopupTitle.textContent = title;
+                okPopupMsg.textContent = msg;
+                okPopup.classList.remove('is-open', 'is-leaving');
+                okPopup.hidden = false;
+                void okPopup.offsetWidth;
+                okPopup.classList.add('is-open');
+                if (okPopupClose) okPopupClose.onclick = hidePopup;
+                window.__okPopupTimer = setTimeout(hidePopup, 4000);
+            };
 
             submitBtn.textContent = 'Envoi en cours…';
             submitBtn.disabled = true;
+            if (okBox) okBox.hidden = true;
 
             try {
                 const res = await fetch('/api/contact', {
@@ -344,22 +375,24 @@
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.error || 'Erreur lors de l\'envoi.');
 
-                if (data.emailSent) {
-                    okTitle.textContent = 'Message envoyé !';
-                    okMsg.textContent = `Votre brief (${data.id}) a bien été transmis à fodemamasadadabo@gmail.com avec son récapitulatif PDF.`;
-                    okExtra.innerHTML = '';
-                } else {
-                    okTitle.textContent = 'Demande enregistrée !';
-                    okMsg.textContent = `Votre brief (${data.id}) a bien été enregistré en PDF dans l'espace de Fodé Dabo. Vous pouvez aussi l'envoyer directement via votre messagerie :`;
-                    okExtra.innerHTML = `<a class="btn" href="${buildMailto()}">Envoyer par email à fodemamasadadabo@gmail.com ↗</a>`;
-                }
                 form.reset();
-                okBox.style.display = 'block';
+                showPopup(
+                    data.emailSent ? 'Message envoyé !' : 'Demande bien enregistrée !',
+                    data.emailSent
+                        ? 'Votre message a bien été transmis. Merci !'
+                        : 'Votre demande a bien été enregistrée. Merci !'
+                );
             } catch (err) {
-                okTitle.textContent = 'Envoi direct par messagerie';
-                okMsg.textContent = 'Le serveur local n\'est pas joignable ici : utilisez votre messagerie pour transmettre directement votre brief.';
-                okExtra.innerHTML = `<a class="btn w" href="${buildMailto()}">Ouvrir dans mon client mail ↗</a>`;
-                okBox.style.display = 'block';
+                if (okBox) {
+                    okTitle.textContent = 'Envoi direct par messagerie';
+                    okMsg.textContent = 'Utilisez votre messagerie pour envoyer directement votre demande :';
+                    okExtra.innerHTML = `<a class="btn w" href="${buildMailto()}">Envoyer par email ↗</a>`;
+                    okBox.hidden = false;
+                }
+                showPopup(
+                    'Prêt pour l\'envoi',
+                    'Utilisez le bouton ci-dessous pour envoyer par email.'
+                );
             } finally {
                 submitBtn.textContent = 'Envoyer mon message';
                 submitBtn.disabled = false;

@@ -1271,10 +1271,161 @@ textarea:focus {
 }
 
 .ok {
-    border: 1px solid var(--ac);
-    border-radius: 24px;
-    padding: 28px;
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    background: var(--surf);
+    border-radius: 22px;
+    padding: 22px 24px;
+    display: grid;
+    gap: 10px;
+}
+
+.ok[hidden] {
     display: none;
+}
+
+.ok h3 {
+    font-size: 1.15rem;
+}
+
+.ok p {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.ok-actions {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Pop-up confirmation contact (disparition automatique après 4s) */
+.ok-popup[hidden] {
+    display: none;
+}
+
+.ok-popup {
+    position: fixed;
+    left: 50%;
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    width: min(calc(100vw - 32px), 440px);
+    padding: 16px 18px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--pill);
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, .42);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translate3d(-50%, 24px, 0) scale(.92);
+    pointer-events: none;
+    transition: opacity .35s cubic-bezier(.22, 1, .36, 1), transform .42s cubic-bezier(.22, 1, .36, 1);
+}
+
+.ok-popup.is-open {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+    pointer-events: auto;
+}
+
+.ok-popup.is-leaving {
+    opacity: 0;
+    transform: translate3d(-50%, 14px, 0) scale(.96);
+    pointer-events: none;
+}
+
+.ok-popup-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(110, 231, 183, .14);
+    border: 1px solid rgba(110, 231, 183, .32);
+    color: #6ee7b7;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+:root[data-theme="light"] .ok-popup-ico {
+    background: rgba(4, 120, 87, .12);
+    border-color: rgba(4, 120, 87, .28);
+    color: #047857;
+}
+
+.ok-popup-ico svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+}
+
+.ok-popup-body {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ok-popup-body strong {
+    font: 600 15px/1.25 var(--font-sans);
+    color: var(--tx);
+}
+
+.ok-popup-body span {
+    font: 400 13.5px/1.4 var(--font-sans);
+    color: var(--tx2);
+}
+
+.ok-popup-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--tx2);
+    font-size: 13px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: border-color .2s, color .2s;
+}
+
+.ok-popup-close:hover {
+    border-color: var(--ac);
+    color: var(--ac);
+}
+
+.ok-popup-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background: #6ee7b7;
+    transform-origin: left center;
+    transform: scaleX(1);
+}
+
+:root[data-theme="light"] .ok-popup-bar {
+    background: #047857;
+}
+
+.ok-popup.is-open .ok-popup-bar {
+    animation: okPopupTimer 4s linear forwards;
+}
+
+@keyframes okPopupTimer {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
 }
 
 .info {
