@@ -73,17 +73,17 @@
     const PARCOURS_MEDIA = [
         {
             type: 'image',
-            src: './src/assets/parcours/ucao-soutenance.jpg',
+            src: './src/assets/parcours/ucao-soutenance.webp',
             caption: 'UCAO / IMES — Soutenance & remise d\'attestation'
         },
         {
             type: 'image',
-            src: './src/assets/parcours/ucao-diplome.jpg',
+            src: './src/assets/parcours/ucao-diplome.webp',
             caption: 'UCAO / IMES — Licence en Gestion des organisations'
         },
         {
             type: 'image',
-            src: './src/assets/parcours/studio-beatmaking.jpg',
+            src: './src/assets/parcours/studio-beatmaking.webp',
             caption: 'En studio — Artiste compositeur & beatmaker'
         },
         {
@@ -93,37 +93,37 @@
         },
         {
             type: 'image',
-            src: './src/assets/images/gallery/galerie-02-odc-polo.jpg',
+            src: './src/assets/images/gallery/galerie-02-odc-polo.webp',
             caption: 'Sonatel Academy — Formation à Orange Digital Center'
         },
         {
             type: 'image',
-            src: './src/assets/images/gallery/galerie-04-sonatel-diplome.jpg',
+            src: './src/assets/images/gallery/galerie-04-sonatel-diplome.webp',
             caption: 'Sonatel Academy P7 — Référent digital certifié'
         },
         {
             type: 'image',
-            src: './src/assets/images/gallery/galerie-05-graduation.jpg',
+            src: './src/assets/images/gallery/galerie-05-graduation.webp',
             caption: 'Cérémonie de graduation — Sonatel Academy'
         },
         {
             type: 'image',
-            src: './src/assets/images/gallery/galerie-06-img5995.jpg',
+            src: './src/assets/images/gallery/galerie-06-img5995.webp',
             caption: 'Atelier créatif — Démonstration sur grand écran'
         },
         {
             type: 'image',
-            src: './src/assets/images/gallery/galerie-03-presentation.jpg',
+            src: './src/assets/images/gallery/galerie-03-presentation.webp',
             caption: 'Présentation — Supports de communication'
         },
         {
             type: 'image',
-            src: './src/assets/parcours/masterclass-odc.jpg',
+            src: './src/assets/parcours/masterclass-odc.webp',
             caption: 'Coach formateur — Masterclass à Orange Digital Center'
         },
         {
             type: 'image',
-            src: './src/assets/images/gallery/galerie-07-img6006.jpg',
+            src: './src/assets/images/gallery/galerie-07-img6006.webp',
             caption: 'Transmission — Session devant la cohorte'
         },
         {
@@ -209,7 +209,7 @@
                 ${item.type === 'video'
                     ? `<video src="${esc(item.src)}" muted loop playsinline preload="metadata"></video>
                        <button type="button" class="vid-play-pill" aria-label="Lire la vidéo en plein écran">▶ Vidéo</button>`
-                    : `<img src="${esc(item.src)}" alt="${esc(item.caption)}" loading="lazy">`}
+                    : `<img src="${esc(item.src)}" alt="${esc(item.caption)}" loading="lazy" decoding="async">`}
                 <figcaption>${esc(item.caption)}</figcaption>
             </figure>
         `).join('');

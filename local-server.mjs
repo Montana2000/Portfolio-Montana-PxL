@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { generateContactPdfBuffer } from './server-lib/pdf.mjs';
 import { sendGmailWithPdf } from './server-lib/mailer.mjs';
 import { OWNER_EMAIL, buildContactEntry, buildContactEmailText } from './server-lib/contact-utils.mjs';
@@ -29,6 +30,7 @@ const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']);
+const OPTIMIZABLE_RASTER_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const ALLOWED_VIDEO_EXTS = new Set(['.mp4', '.webm']);
 const ALLOWED_UPLOAD_EXTS = new Set([...ALLOWED_IMAGE_EXTS, ...ALLOWED_VIDEO_EXTS]);
 
@@ -138,7 +140,7 @@ const DEFAULT_PROJECTS = [
 ];
 
 const DEFAULT_CONFIG = {
-    portrait: './src/assets/images/portrait.jpg',
+    portrait: './src/assets/images/portrait.webp',
     autoPublish: true
 };
 
@@ -449,6 +451,26 @@ function sanitizeUploadFilename(originalName) {
     return { filename: `${base}-${stamp}${ext}`, ext };
 }
 
+async function maybeOptimizeRasterUpload(buf, filename, ext, maxDim = 1600, quality = 82) {
+    if (!OPTIMIZABLE_RASTER_EXTS.has(ext)) {
+        return { buffer: buf, filename, ext };
+    }
+    try {
+        const outBuf = await sharp(buf, { failOn: 'none' })
+            .rotate()
+            .resize(maxDim, maxDim, { fit: 'inside', withoutEnlargement: true })
+            .webp({ quality, effort: 5 })
+            .toBuffer();
+        if (outBuf.length && (ext !== '.webp' || outBuf.length < buf.length)) {
+            const webpName = `${path.basename(filename, ext)}.webp`;
+            return { buffer: outBuf, filename: webpName, ext: '.webp' };
+        }
+    } catch {
+        // Repli sur le fichier d'origine en cas d'erreur de décodage
+    }
+    return { buffer: buf, filename, ext };
+}
+
 const ALLOWED_ASPECTS = new Set(['auto', '4/3', '16/9', '21/9', '1/1', '4/5']);
 const ALLOWED_GALLERY_LAYOUTS = new Set(['auto', 'full', 'half']);
 
@@ -696,18 +718,19 @@ async function handleApi(req, res, urlPath) {
                 error: 'Format non supporté. Formats acceptés : JPG, PNG, WebP, GIF, SVG, MP4, WebM.'
             });
         }
-        const buf = await readBodyBuffer(req, MAX_UPLOAD_BYTES);
-        if (!buf.length) {
+        const rawBuf = await readBodyBuffer(req, MAX_UPLOAD_BYTES);
+        if (!rawBuf.length) {
             return sendJson(res, 400, { error: 'Fichier vide.' });
         }
-        const destPath = path.join(UPLOADS_DIR, filename);
-        await fs.writeFile(destPath, buf);
+        const optimized = await maybeOptimizeRasterUpload(rawBuf, filename, ext, 1600, 82);
+        const destPath = path.join(UPLOADS_DIR, optimized.filename);
+        await fs.writeFile(destPath, optimized.buffer);
         return sendJson(res, 200, {
             ok: true,
-            url: `./src/assets/uploads/${filename}`,
-            filename,
-            size: buf.length,
-            type: ALLOWED_VIDEO_EXTS.has(ext) ? 'video' : 'image'
+            url: `./src/assets/uploads/${optimized.filename}`,
+            filename: optimized.filename,
+            size: optimized.buffer.length,
+            type: ALLOWED_VIDEO_EXTS.has(optimized.ext) ? 'video' : 'image'
         });
     }
 
@@ -719,14 +742,15 @@ async function handleApi(req, res, urlPath) {
                 error: 'Format image requis pour le portrait (JPG, PNG, WebP, GIF, SVG).'
             });
         }
-        const buf = await readBodyBuffer(req, MAX_UPLOAD_BYTES);
-        if (!buf.length) {
+        const rawBuf = await readBodyBuffer(req, MAX_UPLOAD_BYTES);
+        if (!rawBuf.length) {
             return sendJson(res, 400, { error: 'Fichier vide.' });
         }
-        const destPath = path.join(UPLOADS_DIR, filename);
-        await fs.writeFile(destPath, buf);
+        const optimized = await maybeOptimizeRasterUpload(rawBuf, filename, ext, 1200, 86);
+        const destPath = path.join(UPLOADS_DIR, optimized.filename);
+        await fs.writeFile(destPath, optimized.buffer);
         const prevConfig = await readJsonSafe(CONFIG_JSON_FILE, DEFAULT_CONFIG);
-        const config = { ...DEFAULT_CONFIG, ...prevConfig, portrait: `./src/assets/uploads/${filename}` };
+        const config = { ...DEFAULT_CONFIG, ...prevConfig, portrait: `./src/assets/uploads/${optimized.filename}` };
         const projects = await readJsonSafe(PROJECTS_JSON_FILE, DEFAULT_PROJECTS);
         await fs.writeFile(CONFIG_JSON_FILE, JSON.stringify(config, null, 2), 'utf8');
         await syncProjectsJs(projects, config);
@@ -960,9 +984,12 @@ const server = http.createServer(async (req, res) => {
         const ext = path.extname(filePath).toLowerCase();
         const content = await fs.readFile(filePath);
 
+        const normalizedRel = relativePath.replace(/\\/g, '/');
+        const isStaticAsset = normalizedRel.startsWith('src/assets/') && !normalizedRel.startsWith('src/assets/images/portrait');
+
         res.writeHead(200, {
             'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-            'Cache-Control': 'no-store'
+            'Cache-Control': isStaticAsset ? 'public, max-age=86400' : 'no-store'
         });
         res.end(content);
     } catch (err) {

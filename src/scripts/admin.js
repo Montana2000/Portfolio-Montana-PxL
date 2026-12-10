@@ -14,7 +14,7 @@
         files: [],
         contacts: [],
         smtp: { email: 'fodemamasadadabo@gmail.com', configured: false },
-        config: { portrait: './src/assets/images/portrait.jpg', autoPublish: true },
+        config: { portrait: './src/assets/images/portrait.webp', autoPublish: true },
         deploy: { status: 'idle', message: 'Synchronisé · prêt pour Vercel', autoPublish: true },
         cover: '',
         coverType: '',
@@ -1203,7 +1203,7 @@
             apiJson('/api/admin/deploy-status').catch(() => null)
         ]);
         state.projects = projects || [];
-        state.config = config || { portrait: './src/assets/images/portrait.jpg', autoPublish: true };
+        state.config = config || { portrait: './src/assets/images/portrait.webp', autoPublish: true };
         state.files = files || [];
         state.contacts = contactsData.contacts || [];
         state.smtp = contactsData.smtp || state.smtp;

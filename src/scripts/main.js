@@ -49,7 +49,7 @@
             const thumbMedia = p.cover
                 ? (hasVideoCover
                     ? `<video src="${esc(p.cover)}" muted loop autoplay playsinline style="${mediaStyle}"></video>`
-                    : `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" style="${mediaStyle}">`)
+                    : `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" decoding="async" style="${mediaStyle}">`)
                 : `<div style="background:${esc(p.gradient || 'linear-gradient(135deg,#1d2a6b,#4a1f6e)')}"></div>`;
 
             const badgeHtml = p.badge ? `<span>${esc(p.badge)}</span>` : '';

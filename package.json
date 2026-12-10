@@ -5,5 +5,8 @@
   "description": "Portfolio de Fodé Dabo — Digital Elegance, Creative Identity",
   "scripts": {
     "dev": "node local-server.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
   }
 }

@@ -199,7 +199,7 @@
         if (card.type === 'video') {
             return `<video src="${esc(card.url)}" muted loop autoplay playsinline${styleAttr}></video>`;
         }
-        return `<img src="${esc(card.url)}" alt="${esc(card.caption || project.title)}" loading="lazy"${styleAttr}>`;
+        return `<img src="${esc(card.url)}" alt="${esc(card.caption || project.title)}" loading="lazy" decoding="async"${styleAttr}>`;
     };
 
     const tags = (project.tagsLabel || '')
@@ -207,7 +207,7 @@
         .map(s => s.trim())
         .filter(Boolean);
     const hasExternalLink = project.href && project.href !== '#contact';
-    const portraitUrl = config.portrait || './src/assets/images/portrait.jpg';
+    const portraitUrl = config.portrait || './src/assets/images/portrait.webp';
     const mediaLabel = `${cards.length} photo${cards.length > 1 ? 's' : ''}`;
 
     const prevProject = projects.length > 1 ? projects[(idx - 1 + projects.length) % projects.length] : null;
