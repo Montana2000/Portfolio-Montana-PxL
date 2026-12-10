@@ -3,7 +3,8 @@
  * Modifiable aussi manuellement si besoin.
  */
 window.PORTFOLIO_CONFIG = {
-    "portrait": "./src/assets/images/portrait.jpg"
+    "portrait": "./src/assets/images/portrait.jpg",
+    "autoPublish": true
 };
 window.PORTFOLIO_PROJECTS = [
     {
@@ -2539,6 +2540,13 @@ window.PORTFOLIO_PROJECTS = [
                 "url": "./src/assets/uploads/behance_img_4-mxatkj9y-293e.png",
                 "type": "image",
                 "name": "behance_img_4.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/billboard_mockup_1-mxgudfu0-cb50.png",
+                "type": "image",
+                "name": "Billboard_Mockup_1.png",
                 "caption": "",
                 "layout": "auto"
             },
