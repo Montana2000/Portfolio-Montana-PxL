@@ -1010,7 +1010,7 @@ window.PORTFOLIO_PROJECTS = [
         "wide": false,
         "badge": "",
         "tagsLabel": "",
-        "description": "j’ai découvert l'acrtice série film Armande Lo s’est lancée dans l’entrepreneuriat avec sa marque MandaBio, spécialisée dans les produits bio.\n\nEn tant que designer, j’ai eu l’opportunité de réaliser un projet fictif mettant en lumière son initiative. Un projet qui mérite d’être encouragé, car il valorise la consommation locale.\n\nEncourager l’innovation locale et partager notre passion pour le design peut vraiment faire la différence !",
+        "description": "j’ai découvert l'actrice série film Armande Lo qui s’est lancée dans l’entrepreneuriat avec sa marque MandaBio, spécialisée dans les produits bio.\n\nEn tant que designer, j’ai eu l’opportunité de réaliser un projet fictif mettant en lumière son initiative. Un projet qui mérite d’être encouragé, car il valorise la consommation locale.\n\nEncourager l’innovation locale et partager notre passion pour le design peut vraiment faire la différence !",
         "cover": "./src/assets/uploads/1770403544826-mxb0bimt-4a42.jpg",
         "coverType": "image",
         "coverAspect": "auto",
