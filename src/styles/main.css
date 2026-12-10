@@ -881,10 +881,20 @@ nav.cap a.on {
 }
 
 .id-role {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 0.875rem;
     color: #3f3f46;
     margin-top: 3px;
+}
+
+.id-cert-ico {
+    width: 16px;
+    height: 16px;
+    color: #0a0a0a;
+    flex-shrink: 0;
+    display: block;
 }
 
 .id-qr {
