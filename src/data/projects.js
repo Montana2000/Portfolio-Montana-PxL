@@ -2051,7 +2051,7 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "showOnHome": true,
         "hidden": false,
-        "href": "#contact"
+        "href": "https://www.linkedin.com/company/digital-nisa/posts/"
     },
     {
         "id": "proj-mxasyrgt",
