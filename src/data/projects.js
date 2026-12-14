@@ -2180,7 +2180,7 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "showOnHome": true,
         "hidden": false,
-        "href": "#contact"
+        "href": "https://www.ayos-solutions.fr/"
     },
     {
         "id": "proj-5",
