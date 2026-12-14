@@ -810,7 +810,8 @@
             const onHome = p.showOnHome !== false;
 
             return `
-                <article class="p-card${p.hidden ? ' is-hidden' : ''}">
+                <article class="p-card${p.hidden ? ' is-hidden' : ''}" data-idx="${index}">
+                    <span class="p-grip" title="Maintenir et glisser pour réorganiser" aria-hidden="true">⋮⋮</span>
                     <div class="p-thumb">${thumb}</div>
                     <div class="p-body">
                         <div class="p-top">
@@ -890,6 +891,205 @@
                 await persistProjects(copy, 'Projet supprimé.');
             };
         });
+
+        bindProjectDragReorder(listEl, filtered.map(f => f.index));
+    }
+
+    let dragReorderCleanup = null;
+
+    function bindProjectDragReorder(listEl, originalIndices) {
+        if (dragReorderCleanup) {
+            dragReorderCleanup();
+            dragReorderCleanup = null;
+        }
+        const cards = [...listEl.querySelectorAll('.p-card')];
+        if (cards.length < 2) return;
+
+        let holdTimer = null;
+        let activeCard = null;
+        let placeholder = null;
+        let startX = 0;
+        let startY = 0;
+        let cardOffsetY = 0;
+        let cardLeft = 0;
+        let cardWidth = 0;
+        let currentClientY = 0;
+        let isDragging = false;
+        let autoScrollRaf = 0;
+        let activePointerId = null;
+
+        const clearHold = () => {
+            if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+            }
+        };
+
+        const stepAutoScroll = () => {
+            if (!isDragging) return;
+            const margin = 96;
+            let dy = 0;
+            if (currentClientY < margin) {
+                dy = -Math.ceil(((margin - currentClientY) / margin) * 14);
+            } else if (currentClientY > window.innerHeight - margin) {
+                dy = Math.ceil(((currentClientY - (window.innerHeight - margin)) / margin) * 14);
+            }
+            if (dy !== 0) {
+                window.scrollBy(0, dy);
+                updateDropSlot(currentClientY);
+            }
+            autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+        };
+
+        const updateDropSlot = clientY => {
+            if (!placeholder || !activeCard) return;
+            const siblings = [...listEl.querySelectorAll('.p-card')].filter(c => c !== activeCard);
+            let inserted = false;
+            for (const sib of siblings) {
+                const rect = sib.getBoundingClientRect();
+                const mid = rect.top + rect.height / 2;
+                if (clientY < mid) {
+                    if (placeholder.nextElementSibling !== sib) {
+                        listEl.insertBefore(placeholder, sib);
+                    }
+                    inserted = true;
+                    break;
+                }
+            }
+            if (!inserted) {
+                listEl.appendChild(placeholder);
+            }
+        };
+
+        const startDrag = () => {
+            if (!activeCard || isDragging) return;
+            isDragging = true;
+            const rect = activeCard.getBoundingClientRect();
+            cardLeft = rect.left;
+            cardWidth = rect.width;
+            cardOffsetY = currentClientY - rect.top;
+
+            placeholder = document.createElement('div');
+            placeholder.className = 'p-drop-slot';
+            placeholder.style.height = `${rect.height}px`;
+            listEl.insertBefore(placeholder, activeCard);
+
+            document.body.classList.add('is-reordering');
+            activeCard.classList.add('is-dragging');
+            activeCard.style.position = 'fixed';
+            activeCard.style.left = `${cardLeft}px`;
+            activeCard.style.top = `${rect.top}px`;
+            activeCard.style.width = `${cardWidth}px`;
+            activeCard.style.height = `${rect.height}px`;
+            activeCard.style.zIndex = '45';
+            activeCard.style.margin = '0';
+
+            autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+        };
+
+        const finishDrag = async commit => {
+            clearHold();
+            cancelAnimationFrame(autoScrollRaf);
+            document.body.classList.remove('is-reordering');
+
+            if (!activeCard) return;
+            const card = activeCard;
+            activeCard = null;
+
+            if (!isDragging) {
+                isDragging = false;
+                return;
+            }
+            isDragging = false;
+
+            card.classList.remove('is-dragging');
+            card.style.position = '';
+            card.style.left = '';
+            card.style.top = '';
+            card.style.width = '';
+            card.style.height = '';
+            card.style.zIndex = '';
+            card.style.margin = '';
+
+            if (placeholder && placeholder.parentNode === listEl) {
+                listEl.insertBefore(card, placeholder);
+                placeholder.remove();
+            }
+            placeholder = null;
+
+            if (!commit) return;
+
+            const newFilteredIndices = [...listEl.querySelectorAll('.p-card')].map(c => Number(c.dataset.idx));
+            const changed = newFilteredIndices.some((idx, pos) => idx !== originalIndices[pos]);
+            if (!changed) return;
+
+            const nextProjects = [...state.projects];
+            const reorderedItems = newFilteredIndices.map(idx => state.projects[idx]);
+            originalIndices.forEach((slotIdx, pos) => {
+                nextProjects[slotIdx] = reorderedItems[pos];
+            });
+            await persistProjects(nextProjects, 'Ordre mis à jour.');
+        };
+
+        const onPointerDown = e => {
+            if (e.button !== 0) return;
+            if (e.target.closest('button, a, input, select, textarea, label')) return;
+            const card = e.target.closest('.p-card');
+            if (!card || !listEl.contains(card)) return;
+
+            activeCard = card;
+            activePointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            currentClientY = e.clientY;
+
+            const delay = e.target.closest('.p-grip') ? 100 : 210;
+            clearHold();
+            holdTimer = setTimeout(() => {
+                holdTimer = null;
+                startDrag();
+            }, delay);
+        };
+
+        const onPointerMove = e => {
+            if (!activeCard || e.pointerId !== activePointerId) return;
+            currentClientY = e.clientY;
+            if (!isDragging) {
+                if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+                    clearHold();
+                    activeCard = null;
+                }
+                return;
+            }
+            e.preventDefault();
+            activeCard.style.top = `${e.clientY - cardOffsetY}px`;
+            updateDropSlot(e.clientY);
+        };
+
+        const onPointerUp = e => {
+            if (!activeCard || e.pointerId !== activePointerId) return;
+            finishDrag(true);
+        };
+
+        const onPointerCancel = e => {
+            if (!activeCard || e.pointerId !== activePointerId) return;
+            finishDrag(false);
+        };
+
+        listEl.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('pointermove', onPointerMove, { passive: false });
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerCancel);
+
+        dragReorderCleanup = () => {
+            clearHold();
+            cancelAnimationFrame(autoScrollRaf);
+            document.body.classList.remove('is-reordering');
+            listEl.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+            window.removeEventListener('pointercancel', onPointerCancel);
+        };
     }
 
     $('filter-cat').onchange = renderProjectsList;
