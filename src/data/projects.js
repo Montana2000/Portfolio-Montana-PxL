@@ -1701,7 +1701,7 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "showOnHome": true,
         "hidden": false,
-        "href": "#contact"
+        "href": "https://pizzatimedkr.com/"
     },
     {
         "id": "proj-2",
