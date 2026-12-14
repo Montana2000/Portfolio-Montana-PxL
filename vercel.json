@@ -1,4 +1,13 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "functions": {
+    "api/contact.mjs": {
+      "excludeFiles": "{src/**,admin.html,index.html,parcours.html,projet.html,projets.html,local-server.mjs,node_modules/**}"
+    }
+  },
   "headers": [
     {
       "source": "/src/assets/(.*)",
