@@ -126,7 +126,7 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "showOnHome": false,
         "hidden": false,
-        "href": "#contact"
+        "href": "https://www.genesis-formations.fr/"
     },
     {
         "id": "proj-mxb7j956",
