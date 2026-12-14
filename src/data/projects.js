@@ -1829,65 +1829,6 @@ window.PORTFOLIO_PROJECTS = [
         "href": "#contact"
     },
     {
-        "id": "proj-mxmulb4n",
-        "title": "AYOS STAFF",
-        "category": "Communication",
-        "subtitle": "",
-        "year": "2026",
-        "gradient": "linear-gradient(135deg,#1d2a6b,#4a1f6e 60%,#b9722c)",
-        "wide": false,
-        "badge": "",
-        "tagsLabel": "",
-        "description": "AYOS STAFF, c'est la solution digitale qui booste le recrutement et la gestion d'intérim dans l'hôtellerie et la restauration !\nFini les urgences de dernière minute : la plateforme connecte en un clic les hôtels et restaurants aux meilleurs talents disponibles. Côté salariés, tout se pilote simplement en ligne, des offres de missions jusqu'au suivi des plannings. Simple, rapide et 100 % pensé pour le terrain !\nPour accompagner la visibilité de ce projet, j'ai conçu une série d'affiches dédiées à sa communication.",
-        "cover": "./src/assets/uploads/1793612021455-mxmuk5gs-fd0f.webp",
-        "coverType": "image",
-        "coverAspect": "auto",
-        "coverFit": "cover",
-        "coverZoom": 1,
-        "coverPosX": 49,
-        "coverPosY": 0,
-        "gallery": [
-            {
-                "url": "./src/assets/uploads/ayos_staff_affiche_bureau_v3_grille-1-mxmukirq-8509.webp",
-                "type": "image",
-                "name": "AYOS_STAFF_affiche_bureau_v3_grille (1).png",
-                "caption": "",
-                "layout": "auto"
-            },
-            {
-                "url": "./src/assets/uploads/1796647389992-mxmukihq-ed34.webp",
-                "type": "image",
-                "name": "1796647389992.jpg",
-                "caption": "",
-                "layout": "auto"
-            },
-            {
-                "url": "./src/assets/uploads/b75dda90-d8ba-4e1b-a4df-f0af5606b6f0-mxmukj2y-74d1.webp",
-                "type": "image",
-                "name": "b75dda90-d8ba-4e1b-a4df-f0af5606b6f0.png",
-                "caption": "",
-                "layout": "auto"
-            },
-            {
-                "url": "./src/assets/uploads/1795424304348-mxmukhvy-a594.webp",
-                "type": "image",
-                "name": "1795424304348.jpg",
-                "caption": "",
-                "layout": "auto"
-            },
-            {
-                "url": "./src/assets/uploads/1796305133373-mxmuki7b-12c4.webp",
-                "type": "image",
-                "name": "1796305133373.jpg",
-                "caption": "",
-                "layout": "auto"
-            }
-        ],
-        "showOnHome": false,
-        "hidden": false,
-        "href": "https://ayostaff.com/"
-    },
-    {
         "id": "proj-mxasfsof",
         "title": "ABDOULAYE SIMA RC LENS",
         "category": "Direction artistique",
@@ -1993,6 +1934,65 @@ window.PORTFOLIO_PROJECTS = [
         "showOnHome": true,
         "hidden": false,
         "href": "#contact"
+    },
+    {
+        "id": "proj-mxmulb4n",
+        "title": "AYOS STAFF",
+        "category": "Communication",
+        "subtitle": "",
+        "year": "2026",
+        "gradient": "linear-gradient(135deg,#1d2a6b,#4a1f6e 60%,#b9722c)",
+        "wide": false,
+        "badge": "",
+        "tagsLabel": "",
+        "description": "AYOS STAFF, c'est la solution digitale qui booste le recrutement et la gestion d'intérim dans l'hôtellerie et la restauration !\nFini les urgences de dernière minute : la plateforme connecte en un clic les hôtels et restaurants aux meilleurs talents disponibles. Côté salariés, tout se pilote simplement en ligne, des offres de missions jusqu'au suivi des plannings. Simple, rapide et 100 % pensé pour le terrain !\nPour accompagner la visibilité de ce projet, j'ai conçu une série d'affiches dédiées à sa communication.",
+        "cover": "./src/assets/uploads/1793612021455-mxmuk5gs-fd0f.webp",
+        "coverType": "image",
+        "coverAspect": "auto",
+        "coverFit": "cover",
+        "coverZoom": 1,
+        "coverPosX": 49,
+        "coverPosY": 0,
+        "gallery": [
+            {
+                "url": "./src/assets/uploads/ayos_staff_affiche_bureau_v3_grille-1-mxmukirq-8509.webp",
+                "type": "image",
+                "name": "AYOS_STAFF_affiche_bureau_v3_grille (1).png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/1796647389992-mxmukihq-ed34.webp",
+                "type": "image",
+                "name": "1796647389992.jpg",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/b75dda90-d8ba-4e1b-a4df-f0af5606b6f0-mxmukj2y-74d1.webp",
+                "type": "image",
+                "name": "b75dda90-d8ba-4e1b-a4df-f0af5606b6f0.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/1795424304348-mxmukhvy-a594.webp",
+                "type": "image",
+                "name": "1795424304348.jpg",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/1796305133373-mxmuki7b-12c4.webp",
+                "type": "image",
+                "name": "1796305133373.jpg",
+                "caption": "",
+                "layout": "auto"
+            }
+        ],
+        "showOnHome": false,
+        "hidden": false,
+        "href": "https://ayostaff.com/"
     },
     {
         "id": "proj-mxajk0b9",
