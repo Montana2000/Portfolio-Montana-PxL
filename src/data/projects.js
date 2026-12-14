@@ -1767,7 +1767,7 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "showOnHome": true,
         "hidden": false,
-        "href": "#contact"
+        "href": "https://dakarfooddelivery.com/restaurant/restaurant-detail/chicken-times"
     },
     {
         "id": "proj-1",
