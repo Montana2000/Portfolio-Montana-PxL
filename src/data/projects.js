@@ -255,7 +255,7 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "showOnHome": false,
         "hidden": false,
-        "href": "#contact"
+        "href": "https://www.kaparoc.com/"
     },
     {
         "id": "proj-mxb5u8bh",
