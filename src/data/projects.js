@@ -1826,7 +1826,7 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "showOnHome": true,
         "hidden": false,
-        "href": "#contact"
+        "href": "https://www.instagram.com/wakandaloungedakar/"
     },
     {
         "id": "proj-mxasfsof",
