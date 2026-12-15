@@ -253,8 +253,11 @@
     border: 1px solid var(--line);
     background: var(--surf);
     color: var(--color-text);
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    margin: 0;
     flex-shrink: 0;
 }
 
@@ -262,6 +265,7 @@
     width: 20px;
     height: 20px;
     display: block;
+    flex-shrink: 0;
 }
 
 .cv-doc-info strong {
@@ -270,7 +274,7 @@
     color: var(--color-text);
 }
 
-.cv-doc-info span {
+.cv-doc-info > div > span {
     display: block;
     margin-top: 3px;
     font: 400 0.875rem var(--font-sans);
