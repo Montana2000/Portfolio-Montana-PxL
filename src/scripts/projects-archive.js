@@ -201,7 +201,8 @@
             ? ` style="aspect-ratio:${esc(p.coverAspect)}"`
             : '';
 
-        const thumbSrc = toThumbUrl(p.cover);
+        const useHdCover = Boolean(p.wide || Number(p.coverZoom) > 1.05);
+        const thumbSrc = useHdCover ? p.cover : toThumbUrl(p.cover);
         const fbAttr = thumbSrc !== p.cover ? ` data-fb="${esc(p.cover)}"` : '';
         const eagerAttr = idx < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
         const thumbMedia = p.cover

@@ -32,11 +32,6 @@
         allBtn.textContent = `Voir tous mes projets (${allVisibleProjects.length})`;
     }
 
-    const toThumbUrl = url => {
-        if (!url || !url.startsWith('./src/assets/uploads/') || !/\.webp$/i.test(url)) return url;
-        return `./src/assets/thumbs/${url.slice('./src/assets/uploads/'.length)}`;
-    };
-
     const hydrateCardImages = scope => {
         if (!scope) return;
         scope.querySelectorAll('img.fade-img').forEach(img => {
@@ -77,13 +72,11 @@
                 ? ` style="aspect-ratio:${esc(p.coverAspect)}"`
                 : '';
 
-            const thumbSrc = toThumbUrl(p.cover);
-            const fbAttr = thumbSrc !== p.cover ? ` data-fb="${esc(p.cover)}"` : '';
             const eagerAttr = idx < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
             const thumbMedia = p.cover
                 ? (hasVideoCover
                     ? `<video src="${esc(p.cover)}" muted loop autoplay playsinline style="${mediaStyle}"></video>`
-                    : `<img class="fade-img" src="${esc(thumbSrc)}"${fbAttr} alt="${esc(p.title)}" ${eagerAttr} decoding="async" style="${mediaStyle}">`)
+                    : `<img class="fade-img" src="${esc(p.cover)}" alt="${esc(p.title)}" ${eagerAttr} decoding="async" style="${mediaStyle}">`)
                 : `<div style="background:${esc(p.gradient || 'linear-gradient(135deg,#1d2a6b,#4a1f6e)')}"></div>`;
 
             const badgeHtml = p.badge ? `<span>${esc(p.badge)}</span>` : '';

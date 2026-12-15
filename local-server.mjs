@@ -455,14 +455,14 @@ function sanitizeUploadFilename(originalName) {
     return { filename: `${base}-${stamp}${ext}`, ext };
 }
 
-async function maybeOptimizeRasterUpload(buf, filename, ext, maxDim = 1600, quality = 82) {
+async function maybeOptimizeRasterUpload(buf, filename, ext, maxDim = 1600, quality = 82, maxHeight = maxDim) {
     if (!OPTIMIZABLE_RASTER_EXTS.has(ext)) {
         return { buffer: buf, filename, ext };
     }
     try {
         const outBuf = await sharp(buf, { failOn: 'none' })
             .rotate()
-            .resize(maxDim, maxDim, { fit: 'inside', withoutEnlargement: true })
+            .resize(maxDim, maxHeight, { fit: 'inside', withoutEnlargement: true })
             .webp({ quality, effort: 5 })
             .toBuffer();
         if (outBuf.length && (ext !== '.webp' || outBuf.length < buf.length)) {
@@ -730,7 +730,7 @@ async function handleApi(req, res, urlPath) {
         const destPath = path.join(UPLOADS_DIR, optimized.filename);
         await fs.writeFile(destPath, optimized.buffer);
         if (optimized.ext === '.webp') {
-            const thumb = await maybeOptimizeRasterUpload(optimized.buffer, optimized.filename, '.webp', 720, 76);
+            const thumb = await maybeOptimizeRasterUpload(optimized.buffer, optimized.filename, '.webp', 900, 82, 1400);
             await fs.writeFile(path.join(THUMBS_DIR, optimized.filename), thumb.buffer).catch(() => {});
         }
         return sendJson(res, 200, {
