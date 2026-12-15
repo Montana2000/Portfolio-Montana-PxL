@@ -319,7 +319,7 @@
         document.getElementById('open-cv-modal'),
         document.getElementById('open-cv-hero')
     ].filter(Boolean);
-    const CV_PDF_URL = './src/assets/docs/CV-Fode-Mama-Sada-Dabo.pdf#view=FitH';
+    const CV_PDF_URL = './src/assets/docs/CV-Fode-Mama-Sada-Dabo.pdf?v=2#view=FitH';
 
     const openCvModal = () => {
         if (!cvModal) return;
