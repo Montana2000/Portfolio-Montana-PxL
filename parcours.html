@@ -60,6 +60,7 @@
                     </p>
                     <div class="btns">
                         <a class="btn w" href="#histoire">Lire mon histoire</a>
+                        <button type="button" class="btn" id="open-cv-hero">Voir mon CV</button>
                         <a class="btn" href="#mediatheque">Photos &amp; vidéos</a>
                     </div>
                 </div>
@@ -226,6 +227,40 @@
                         <h2>
                             Parcours académique et <span class="accent">professionnel.</span>
                         </h2>
+                    </div>
+
+                    <div class="cv-doc-bar" id="cv-doc">
+                        <div class="cv-doc-info">
+                            <span class="cv-doc-ico" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <path d="M14 2v6h6"/>
+                                    <path d="M9 13h6"/>
+                                    <path d="M9 17h4"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong>Curriculum Vitae — Fodé Mama Sada Dabo</strong>
+                                <span>Référent Digital certifié · Document PDF (1 page)</span>
+                            </div>
+                        </div>
+                        <div class="cv-doc-actions">
+                            <button type="button" class="btn" id="open-cv-modal">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <span>Voir le CV</span>
+                            </button>
+                            <a class="btn w" href="./src/assets/docs/CV-Fode-Mama-Sada-Dabo.pdf" download="CV-Fode-Mama-Sada-Dabo.pdf">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <path d="m7 10 5 5 5-5"/>
+                                    <path d="M12 15V3"/>
+                                </svg>
+                                <span>Télécharger</span>
+                            </a>
+                        </div>
                     </div>
 
                     <div class="cv-grid">
@@ -512,6 +547,26 @@
             <button type="button" class="agal-lb-nav agal-lb-prev" id="p-lb-prev" aria-label="Élément précédent">←</button>
             <figure class="agal-lb-stage" id="p-lb-stage"></figure>
             <button type="button" class="agal-lb-nav agal-lb-next" id="p-lb-next" aria-label="Élément suivant">→</button>
+        </div>
+
+        <!-- Modale Aperçu CV (PDF) -->
+        <div class="cv-modal" id="cv-modal" hidden role="dialog" aria-modal="true" aria-label="Aperçu du CV de Fodé Mama Sada Dabo">
+            <div class="cv-modal-box">
+                <div class="cv-modal-head">
+                    <div class="cv-modal-title">
+                        <strong>CV · Fodé Mama Sada Dabo</strong>
+                        <span>Référent Digital</span>
+                    </div>
+                    <div class="cv-modal-tools">
+                        <a class="btn" href="./src/assets/docs/CV-Fode-Mama-Sada-Dabo.pdf" target="_blank" rel="noopener noreferrer">Ouvrir</a>
+                        <a class="btn w" href="./src/assets/docs/CV-Fode-Mama-Sada-Dabo.pdf" download="CV-Fode-Mama-Sada-Dabo.pdf">Télécharger</a>
+                        <button type="button" class="ib cv-modal-close" id="cv-modal-close" aria-label="Fermer l'aperçu du CV">✕</button>
+                    </div>
+                </div>
+                <div class="cv-modal-frame">
+                    <iframe id="cv-modal-iframe" title="Curriculum Vitae — Fodé Mama Sada Dabo"></iframe>
+                </div>
+            </div>
         </div>
 
         <script src="./src/scripts/scroll-constants.js" defer></script>

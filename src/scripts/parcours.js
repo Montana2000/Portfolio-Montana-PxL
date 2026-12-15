@@ -312,6 +312,44 @@
         else if (e.key === 'ArrowRight') openLightbox(currentIdx + 1);
     });
 
+    const cvModal = document.getElementById('cv-modal');
+    const cvIframe = document.getElementById('cv-modal-iframe');
+    const cvCloseBtn = document.getElementById('cv-modal-close');
+    const cvOpenBtns = [
+        document.getElementById('open-cv-modal'),
+        document.getElementById('open-cv-hero')
+    ].filter(Boolean);
+    const CV_PDF_URL = './src/assets/docs/CV-Fode-Mama-Sada-Dabo.pdf#view=FitH';
+
+    const openCvModal = () => {
+        if (!cvModal) return;
+        if (cvIframe && !cvIframe.getAttribute('src')) {
+            cvIframe.setAttribute('src', CV_PDF_URL);
+        }
+        cvModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+    };
+
+    const closeCvModal = () => {
+        if (!cvModal || cvModal.hidden) return;
+        cvModal.hidden = true;
+        document.body.style.overflow = '';
+    };
+
+    cvOpenBtns.forEach(btn => btn.addEventListener('click', openCvModal));
+    if (cvCloseBtn) cvCloseBtn.addEventListener('click', closeCvModal);
+    if (cvModal) {
+        cvModal.addEventListener('click', e => {
+            if (e.target === cvModal) closeCvModal();
+        });
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && cvModal && !cvModal.hidden) {
+            closeCvModal();
+        }
+    });
+
     // Intégration avec ScrollReveal pour les chapitres et cartes CV de la page
     if (window.ScrollReveal) {
         window.ScrollReveal.FadeUp(document.querySelectorAll('.chapter'), {
