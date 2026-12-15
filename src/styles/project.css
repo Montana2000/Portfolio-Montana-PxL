@@ -568,6 +568,18 @@
     gap: 12px;
 }
 
+.proj-ext-ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: block;
+    transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+}
+
+.proj-ext-btn:hover .proj-ext-ico {
+    transform: translate(2px, -2px);
+}
+
 /* Navigation Projet Précédent / Suivant */
 .proj-pager {
     margin-top: 64px;
@@ -761,6 +773,11 @@
     .proj-details {
         grid-template-columns: 1fr;
         padding: 26px;
+    }
+
+    .proj-cta .btn {
+        width: 100%;
+        justify-content: center;
     }
 
     .proj-pager {

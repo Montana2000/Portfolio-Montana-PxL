@@ -333,7 +333,14 @@
                 ${tags.length ? `<div class="proj-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
                 <div class="proj-cta">
                     ${hasExternalLink
-                        ? `<a class="btn" href="${esc(project.href)}" target="_blank" rel="noopener noreferrer">Voir le projet en ligne ↗</a>`
+                        ? `<a class="btn proj-ext-btn" href="${esc(project.href)}" target="_blank" rel="noopener noreferrer">
+                            <span>Voir le projet en ligne</span>
+                            <svg class="proj-ext-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <path d="M15 3h6v6"/>
+                                <path d="M10 14 21 3"/>
+                            </svg>
+                        </a>`
                         : ''}
                     <a class="btn w" href="./#contact">Discuter d'un projet similaire</a>
                 </div>
