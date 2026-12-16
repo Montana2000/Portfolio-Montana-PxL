@@ -1687,43 +1687,36 @@ footer a:hover {
 }
 
 .fg > div:nth-child(2) a {
+    position: relative;
     width: fit-content;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    margin: 0 0 4px -14px;
-    border-radius: 999px;
-    border: 1px solid transparent;
+    padding: 2px 0;
     color: var(--tx2);
-    transition: transform .25s cubic-bezier(.22, 1, .36, 1), color .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease;
+    transition: color .25s ease, transform .25s cubic-bezier(.22, 1, .36, 1);
 }
 
 .fg > div:nth-child(2) a::after {
-    content: "→";
-    font-size: 13px;
-    opacity: 0;
-    transform: translateX(-6px);
-    transition: opacity .25s ease, transform .25s cubic-bezier(.22, 1, .36, 1);
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1);
 }
 
 .fg > div:nth-child(2) a:hover,
 .fg > div:nth-child(2) a:focus-visible {
     color: var(--tx);
-    background: var(--surf);
-    border-color: var(--line);
-    transform: translateX(4px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+    transform: translateX(3px);
 }
 
 .fg > div:nth-child(2) a:hover::after,
 .fg > div:nth-child(2) a:focus-visible::after {
-    opacity: .75;
-    transform: translateX(0);
-}
-
-.fg > div:nth-child(2) a:active {
-    transform: translateX(2px) scale(.98);
+    transform: scaleX(1);
+    transform-origin: left;
 }
 
 .f-icons {
@@ -1760,33 +1753,46 @@ footer a:hover {
 }
 
 .f-coord li {
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 
 .f-coord a {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    padding: 7px 14px 7px 10px;
+    gap: 8px;
     margin-bottom: 0;
-    margin-left: -10px;
-    border-radius: 999px;
-    border: 1px solid transparent;
-    color: var(--tx);
-    transition: transform .25s cubic-bezier(.22, 1, .36, 1), background .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease;
+    color: var(--tx2);
+    transition: color .25s ease, transform .25s cubic-bezier(.22, 1, .36, 1);
+}
+
+.f-coord a span {
+    position: relative;
+    padding-bottom: 2px;
+}
+
+.f-coord a span::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1);
 }
 
 .f-coord a:hover,
 .f-coord a:focus-visible {
-    background: var(--surf);
-    border-color: var(--line);
     color: var(--tx);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+    transform: translateX(3px);
 }
 
-.f-coord a:active {
-    transform: translateY(0) scale(.98);
+.f-coord a:hover span::after,
+.f-coord a:focus-visible span::after {
+    transform: scaleX(1);
+    transform-origin: left;
 }
 
 .f-coord svg {
@@ -1799,7 +1805,7 @@ footer a:hover {
 
 .f-coord a:hover svg,
 .f-coord a:focus-visible svg {
-    transform: scale(1.12);
+    transform: scale(1.1);
 }
 
 .tag {
