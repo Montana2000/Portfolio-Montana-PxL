@@ -125,13 +125,18 @@
     // ------------------------------------------------------------------------
     // Authentification
     // ------------------------------------------------------------------------
-    function showAuth(configured) {
+    function showAuth(configured, clearInput = false) {
         state.configured = configured;
         $('auth-view').hidden = false;
         $('app-view').hidden = true;
         $('auth-error').textContent = '';
-        $('auth-pwd').value = '';
+        if (clearInput || !configured) {
+            $('auth-pwd').value = '';
+        }
         $('auth-pwd-confirm').value = '';
+
+        const rememberWrap = $('auth-remember-wrap');
+        if (rememberWrap) rememberWrap.hidden = !configured;
 
         if (configured) {
             $('auth-title').innerHTML = 'Connexion <em>privée.</em>';
@@ -173,9 +178,10 @@
         btn.disabled = true;
         try {
             const endpoint = state.configured ? '/api/admin/auth/login' : '/api/admin/auth/setup';
+            const remember = Boolean($('auth-remember')?.checked);
             await apiJson(endpoint, {
                 method: 'POST',
-                body: JSON.stringify({ password })
+                body: JSON.stringify({ password, remember })
             });
             await enterApp();
         } catch (err) {
@@ -187,7 +193,8 @@
 
     $('btn-logout').onclick = async () => {
         await apiJson('/api/admin/auth/logout', { method: 'POST' });
-        showAuth(true);
+        showAuth(true, true);
+        toast('Déconnecté en toute sécurité.');
     };
 
     // ------------------------------------------------------------------------

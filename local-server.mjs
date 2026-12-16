@@ -418,8 +418,9 @@ function verifySession(token, secret) {
     }
 }
 
-function buildSessionCookie(token, maxAgeSeconds = Math.floor(SESSION_TTL_MS / 1000)) {
-    return `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}`;
+function buildSessionCookie(token, maxAgeSeconds = null) {
+    const base = `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/`;
+    return typeof maxAgeSeconds === 'number' ? `${base}; Max-Age=${maxAgeSeconds}` : base;
 }
 
 async function readBodyBuffer(req, maxBytes) {
@@ -644,11 +645,12 @@ async function handleApi(req, res, urlPath) {
             return sendJson(res, 401, { error: 'Mot de passe incorrect.' });
         }
         const token = signSession(auth.sessionSecret);
+        const maxAge = body.remember ? Math.floor(SESSION_TTL_MS / 1000) : null;
         return sendJson(
             res,
             200,
             { ok: true },
-            { 'Set-Cookie': buildSessionCookie(token) }
+            { 'Set-Cookie': buildSessionCookie(token, maxAge) }
         );
     }
 

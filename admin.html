@@ -25,13 +25,18 @@
                 <p id="auth-desc" class="muted">Entrez votre mot de passe pour gérer vos projets et vos uploads.</p>
 
                 <form id="auth-form" class="stack" novalidate>
+                    <input type="text" name="username" value="admin" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
                     <label>
                         <span id="auth-pwd-label">Mot de passe</span>
-                        <input id="auth-pwd" type="password" autocomplete="current-password" required minlength="4">
+                        <input id="auth-pwd" name="password" type="password" autocomplete="current-password" required minlength="4">
                     </label>
                     <label id="auth-confirm-wrap" hidden>
                         <span>Confirmer le mot de passe</span>
-                        <input id="auth-pwd-confirm" type="password" autocomplete="new-password" minlength="4">
+                        <input id="auth-pwd-confirm" name="password-confirm" type="password" autocomplete="new-password" minlength="4">
+                    </label>
+                    <label class="check" id="auth-remember-wrap">
+                        <input type="checkbox" id="auth-remember">
+                        <span>Rester connecté sur cet ordinateur</span>
                     </label>
                     <div id="auth-error" class="form-err" role="alert"></div>
                     <button id="auth-submit" class="btn w" type="submit">Se connecter</button>
@@ -73,7 +78,7 @@
                     <button type="button" id="th" class="ib" aria-label="Passer en mode clair" title="Mode clair / sombre">
                         <span id="ti" aria-hidden="true">☀</span>
                     </button>
-                    <button type="button" id="btn-logout" class="btn sm">Déconnexion</button>
+                    <button type="button" id="btn-logout" class="btn sm danger">Déconnexion</button>
                 </div>
             </header>
 
