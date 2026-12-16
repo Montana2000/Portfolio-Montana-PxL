@@ -49,6 +49,10 @@ const MIME_TYPES = {
     '.mp4': 'video/mp4',
     '.mov': 'video/quicktime',
     '.webm': 'video/webm',
+    '.mp3': 'audio/mpeg',
+    '.m4a': 'audio/mp4',
+    '.ogg': 'audio/ogg',
+    '.wav': 'audio/wav',
     '.pdf': 'application/pdf',
     '.ico': 'image/x-icon'
 };
@@ -1000,10 +1004,35 @@ const server = http.createServer(async (req, res) => {
 
         const normalizedRel = relativePath.replace(/\\/g, '/');
         const isStaticAsset = normalizedRel.startsWith('src/assets/') && !normalizedRel.startsWith('src/assets/images/portrait');
+        const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const cacheControl = isStaticAsset ? 'public, max-age=86400' : 'no-store';
+        const range = req.headers.range;
+
+        if (range && (ext === '.mp3' || ext === '.mp4' || ext === '.webm' || ext === '.mov' || ext === '.m4a' || ext === '.ogg' || ext === '.wav')) {
+            const match = /^bytes=(\d+)-(\d*)$/.exec(range);
+            if (match) {
+                const start = Number(match[1]);
+                const end = match[2] ? Math.min(Number(match[2]), content.length - 1) : content.length - 1;
+                if (start < content.length && end >= start) {
+                    const chunk = content.subarray(start, end + 1);
+                    res.writeHead(206, {
+                        'Content-Range': `bytes ${start}-${end}/${content.length}`,
+                        'Accept-Ranges': 'bytes',
+                        'Content-Length': String(chunk.length),
+                        'Content-Type': contentType,
+                        'Cache-Control': cacheControl
+                    });
+                    res.end(chunk);
+                    return;
+                }
+            }
+        }
 
         res.writeHead(200, {
-            'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-            'Cache-Control': isStaticAsset ? 'public, max-age=86400' : 'no-store'
+            'Content-Type': contentType,
+            'Content-Length': String(content.length),
+            'Accept-Ranges': 'bytes',
+            'Cache-Control': cacheControl
         });
         res.end(content);
     } catch (err) {
