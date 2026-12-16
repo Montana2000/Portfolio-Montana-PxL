@@ -1191,7 +1191,7 @@ nav.cap a.on {
     display: flex;
     width: max-content;
     will-change: transform;
-    animation: partners-marquee 34s linear infinite !important;
+    animation: partners-marquee 44s linear infinite !important;
     animation-play-state: running !important;
     pointer-events: none;
 }
@@ -2266,7 +2266,7 @@ footer a:hover {
     }
 
     .partners-viewport {
-        animation-duration: 24s !important;
+        animation-duration: 30s !important;
     }
 
     .partners-track {
