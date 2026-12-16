@@ -1,5 +1,7 @@
 # Serveur local & données privées (non déployés sur Vercel)
 local-server.mjs
+launch-admin.vbs
+src/assets/images/admin-icon.ico
 server-data/
 admin.html
 src/scripts/admin.js
