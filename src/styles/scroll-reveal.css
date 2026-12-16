@@ -58,9 +58,10 @@
     animation-timing-function: ease-in-out;
 }
 
-/* Marquee panneau d'outils : 30s linear infinite + pause au survol */
+/* Marquee panneau d'outils : 30s linear infinite sans arrêt */
 .marquee .marquee-viewport {
     animation-duration: 30s;
+    animation-play-state: running !important;
 }
 
 /* --------------------------------------------------------------------------

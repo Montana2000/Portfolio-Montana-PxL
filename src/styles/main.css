@@ -1063,18 +1063,25 @@ nav.cap a.on {
     background: var(--surf);
     mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
 }
 
 .marquee-viewport {
     display: flex;
     width: max-content;
     will-change: transform;
-    animation: tools-marquee 38s linear infinite;
+    animation: tools-marquee 30s linear infinite !important;
+    animation-play-state: running !important;
+    pointer-events: none;
 }
 
 .marquee:hover .marquee-viewport,
+.marquee:active .marquee-viewport,
 .marquee:focus-within .marquee-viewport {
-    animation-play-state: paused;
+    animation-play-state: running !important;
 }
 
 .marquee-track {
@@ -2333,6 +2340,7 @@ footer a:hover {
     }
 
     .marquee-viewport {
+        animation: none !important;
         width: 100%;
         max-width: 1200px;
         margin: 0 auto;
