@@ -1153,8 +1153,12 @@ nav.cap a.on {
 }
 
 .partners-sec {
-    padding: 56px 0 72px;
+    padding: 36px 0 28px;
     overflow: hidden;
+}
+
+#expertises {
+    padding-top: 56px;
 }
 
 .partners-head {
@@ -2257,7 +2261,11 @@ footer a:hover {
     }
 
     .partners-sec {
-        padding: 40px 0 48px;
+        padding: 28px 0 20px;
+    }
+
+    #expertises {
+        padding-top: 40px;
     }
 
     .partners-marquee {
