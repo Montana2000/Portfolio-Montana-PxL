@@ -52,25 +52,29 @@
         } catch (e) {}
     };
 
-    // Création du contrôle flottant discret adapté au DA du site
+    // Création du contrôle flottant discret adapté au DA du site (Mute / Écouter)
     const btn = document.createElement('button');
     btn.id = 'amb-audio-btn';
     btn.type = 'button';
     btn.className = 'amb-audio';
     btn.setAttribute('aria-pressed', 'false');
-    btn.setAttribute('aria-label', 'Lancer la musique d’ambiance');
-    btn.title = 'Musique d’ambiance · Play / Stop';
+    btn.setAttribute('aria-label', 'Écouter la musique d’ambiance');
+    btn.title = 'Son d’ambiance · Écouter / Mute';
     btn.innerHTML = `
         <span class="amb-ico" aria-hidden="true">
-            <svg class="amb-ico-play" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 5.5v13l10.5-6.5L8 5.5Z"/>
+            <svg class="amb-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
             </svg>
-            <svg class="amb-ico-stop" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="6.5" y="6.5" width="11" height="11" rx="2"/>
+            <svg class="amb-ico-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="22" y1="9" x2="16" y2="15"/>
+                <line x1="16" y1="9" x2="22" y2="15"/>
             </svg>
         </span>
         <span class="amb-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="amb-txt">Play</span>
+        <span class="amb-txt">Écouter</span>
     `;
     document.body.appendChild(btn);
 
@@ -85,10 +89,10 @@
         btn.setAttribute('aria-pressed', String(playing));
         btn.setAttribute(
             'aria-label',
-            playing ? 'Couper la musique d’ambiance' : 'Lancer la musique d’ambiance'
+            playing ? 'Mettre la musique en mute' : 'Écouter la musique d’ambiance'
         );
         const label = btn.querySelector('.amb-txt');
-        if (label) label.textContent = playing ? 'Stop' : 'Play';
+        if (label) label.textContent = playing ? 'Mute' : 'Écouter';
     };
 
     const fadeVolume = (from, to, durationMs, onDone) => {
@@ -197,7 +201,7 @@
         }
     };
 
-    ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
+    ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(evt => {
         document.addEventListener(evt, e => {
             if (e.target === btn || btn.contains(e.target)) return;
             onFirstGesture();
