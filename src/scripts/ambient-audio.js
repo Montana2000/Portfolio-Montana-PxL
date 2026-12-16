@@ -1,7 +1,7 @@
 (() => {
     const AUDIO_SRC = './src/assets/audio/ambient-theme.mp3';
     const AUTO_START_DELAY_MS = 5000;
-    const TARGET_VOLUME = 1;
+    const TARGET_VOLUME = 0.7;
     const STATE_KEY = 'fd_ambient_audio_state'; // 'playing' | 'stopped'
     const TIME_KEY = 'fd_ambient_audio_time';
     const INTERNAL_NAV_KEY = 'fd_ambient_internal_nav';
@@ -107,7 +107,6 @@
         if (label) label.textContent = playing ? 'Mute' : 'Écouter';
     };
 
-    // Synchronise toujours le bouton avec l'état réel de la balise audio
     audio.addEventListener('play', () => {
         if (!isUnlocking && !audio.muted) syncUi(true);
     });
@@ -137,38 +136,54 @@
         fadeRaf = requestAnimationFrame(step);
     };
 
+    const seekAndRevealVolume = (saved, fadeMs) => {
+        const reveal = () => fadeVolume(0, TARGET_VOLUME, fadeMs);
+        const applySeek = () => {
+            try {
+                const target = audio.duration ? (saved % audio.duration) : saved;
+                if (Math.abs(audio.currentTime - target) > 0.25) {
+                    audio.addEventListener('seeked', reveal, { once: true });
+                    audio.currentTime = target;
+                    // Filet de sécurité si l'événement seeked ne tire pas immédiatement
+                    setTimeout(() => {
+                        if (isPlaying && audio.volume === 0 && !fadeRaf) reveal();
+                    }, 350);
+                } else {
+                    reveal();
+                }
+            } catch (e) {
+                reveal();
+            }
+        };
+
+        if (audio.readyState >= 1) {
+            applySeek();
+        } else {
+            audio.addEventListener('loadedmetadata', applySeek, { once: true });
+        }
+    };
+
     const startPlayback = ({ fadeMs = 450, resumeTime = false, persist = true } = {}) => {
         if (isStarting || (isPlaying && !audio.paused)) return Promise.resolve(true);
         isStarting = true;
         isUnlocking = false;
 
-        if (resumeTime) {
-            const saved = readSavedTime();
-            if (saved > 0) {
-                try {
-                    if (audio.readyState >= 1) {
-                        audio.currentTime = saved % (audio.duration || saved + 1);
-                    } else {
-                        audio.addEventListener('loadedmetadata', () => {
-                            try {
-                                audio.currentTime = saved % (audio.duration || saved + 1);
-                            } catch (e) {}
-                        }, { once: true });
-                    }
-                } catch (e) {}
-            }
-        }
+        const saved = resumeTime ? readSavedTime() : 0;
+        const needsDelayedReveal = saved > 0;
 
         audio.muted = false;
-        audio.volume = fadeMs > 0 ? 0.08 : TARGET_VOLUME;
+        audio.volume = needsDelayedReveal ? 0 : (fadeMs > 0 ? 0.05 : TARGET_VOLUME);
 
         const playPromise = audio.play();
         if (!playPromise || typeof playPromise.then !== 'function') {
             isStarting = false;
             waitingGestureAfterDelay = false;
             syncUi(!audio.paused);
-            if (!audio.paused && persist) writePref('playing');
-            fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
+            if (!audio.paused) {
+                if (persist) writePref('playing');
+                if (needsDelayedReveal) seekAndRevealVolume(saved, fadeMs);
+                else fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
+            }
             return Promise.resolve(!audio.paused);
         }
 
@@ -181,10 +196,15 @@
             waitingGestureAfterDelay = false;
             syncUi(true);
             if (persist) writePref('playing');
-            fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
+            if (needsDelayedReveal) {
+                seekAndRevealVolume(saved, fadeMs);
+            } else {
+                fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
+            }
             return true;
         }).catch(() => {
             isStarting = false;
+            audio.volume = TARGET_VOLUME;
             syncUi(false);
             return false;
         });
@@ -218,10 +238,9 @@
         });
     };
 
-    // Déverrouille l'audio au premier geste (sans son avant 5s)
-    // ou démarre dès le premier geste si les 5s sont déjà écoulées
+    // Débloque l'audio au premier geste validé (click / touchend / keydown) sans chevauchement
     const onUserActivation = () => {
-        if (readPref() === 'stopped' || isPlaying || isStarting) return;
+        if (readPref() === 'stopped' || isPlaying || isStarting || isUnlocking) return;
 
         if (delayElapsed || waitingGestureAfterDelay) {
             startPlayback({ fadeMs: 450, persist: true }).then(ok => {
@@ -257,7 +276,7 @@
         }
     };
 
-    ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(evt => {
+    ['click', 'touchend', 'keydown'].forEach(evt => {
         window.addEventListener(evt, e => {
             if (e.target === btn || btn.contains(e.target)) return;
             onUserActivation();
@@ -301,7 +320,7 @@
     document.addEventListener('pause', resumeAfterVideo, true);
     document.addEventListener('ended', resumeAfterVideo, true);
 
-    // Conserve le choix uniquement lors d'une navigation interne entre pages du portfolio
+    // Conserve la lecture sans coupure brute lors des liens de navigation interne
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
         if (!link) return;
@@ -329,7 +348,6 @@
     } else if (isInternalNav && initialPref === 'stopped') {
         syncUi(false);
     } else {
-        // À chaque entrée / rechargement sur le site, on repart proprement pour démarrer à 5 secondes
         try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
         startTimer = setTimeout(async () => {
             startTimer = 0;
