@@ -4,21 +4,23 @@
     const TARGET_VOLUME = 1;
     const STATE_KEY = 'fd_ambient_audio_state'; // 'playing' | 'stopped'
     const TIME_KEY = 'fd_ambient_audio_time';
+    const INTERNAL_NAV_KEY = 'fd_ambient_internal_nav';
 
     if (document.getElementById('amb-audio-btn')) return;
 
     const audio = new Audio();
     audio.src = AUDIO_SRC;
     audio.loop = true;
-    audio.preload = 'none';
-    audio.volume = 0;
+    audio.preload = 'auto';
+    audio.volume = TARGET_VOLUME;
 
     let isPlaying = false;
+    let isStarting = false;
     let fadeRaf = 0;
     let startTimer = 0;
-    let preloadTimer = 0;
     let pausedByVideo = false;
     let audioUnlocked = false;
+    let delayElapsed = false;
     let waitingGestureAfterDelay = false;
 
     const readPref = () => {
@@ -33,6 +35,16 @@
         try {
             sessionStorage.setItem(STATE_KEY, state);
         } catch (e) {}
+    };
+
+    const consumeInternalNav = () => {
+        try {
+            const flag = sessionStorage.getItem(INTERNAL_NAV_KEY);
+            sessionStorage.removeItem(INTERNAL_NAV_KEY);
+            return flag === '1';
+        } catch (e) {
+            return false;
+        }
     };
 
     const readSavedTime = () => {
@@ -59,7 +71,7 @@
     btn.className = 'amb-audio';
     btn.setAttribute('aria-pressed', 'false');
     btn.setAttribute('aria-label', 'Écouter la musique d’ambiance');
-    btn.title = 'Son d’ambiance · Écouter / Mute';
+    btn.title = 'Son d’ambiance · Mute / Écouter';
     btn.innerHTML = `
         <span class="amb-ico" aria-hidden="true">
             <svg class="amb-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -78,7 +90,6 @@
     `;
     document.body.appendChild(btn);
 
-    // Apparition douce après le rendu initial
     requestAnimationFrame(() => {
         setTimeout(() => btn.classList.add('is-ready'), 350);
     });
@@ -97,9 +108,14 @@
 
     const fadeVolume = (from, to, durationMs, onDone) => {
         if (fadeRaf) cancelAnimationFrame(fadeRaf);
+        if (durationMs <= 0) {
+            audio.volume = Math.max(0, Math.min(1, to));
+            if (onDone) onDone();
+            return;
+        }
         const start = performance.now();
         const step = now => {
-            const t = Math.min(1, (now - start) / Math.max(1, durationMs));
+            const t = Math.min(1, (now - start) / durationMs);
             const eased = 1 - Math.pow(1 - t, 3);
             audio.volume = Math.max(0, Math.min(1, from + (to - from) * eased));
             if (t < 1) {
@@ -112,8 +128,10 @@
         fadeRaf = requestAnimationFrame(step);
     };
 
-    const startPlayback = async ({ fadeMs = 1800, resumeTime = false, persist = true } = {}) => {
-        if (audio.preload === 'none') audio.preload = 'auto';
+    const startPlayback = ({ fadeMs = 450, resumeTime = false, persist = true } = {}) => {
+        if (isStarting || isPlaying) return Promise.resolve(isPlaying);
+        isStarting = true;
+
         if (resumeTime) {
             const saved = readSavedTime();
             if (saved > 0) {
@@ -131,19 +149,44 @@
             }
         }
 
-        try {
+        // Appel synchrone à audio.play() pour préserver le jeton d'activation utilisateur
+        if (!audio.paused && audio.muted) {
+            try { audio.currentTime = 0; } catch (e) {}
             audio.muted = false;
-            audio.volume = 0;
-            await audio.play();
+            audio.volume = fadeMs > 0 ? 0.05 : TARGET_VOLUME;
+            isStarting = false;
             waitingGestureAfterDelay = false;
             syncUi(true);
             if (persist) writePref('playing');
-            fadeVolume(0, TARGET_VOLUME, fadeMs);
+            fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
+            return Promise.resolve(true);
+        }
+
+        audio.muted = false;
+        audio.volume = fadeMs > 0 ? 0.05 : TARGET_VOLUME;
+
+        const playPromise = audio.play();
+        if (!playPromise || typeof playPromise.then !== 'function') {
+            isStarting = false;
+            waitingGestureAfterDelay = false;
+            syncUi(true);
+            if (persist) writePref('playing');
+            fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
+            return Promise.resolve(true);
+        }
+
+        return playPromise.then(() => {
+            isStarting = false;
+            waitingGestureAfterDelay = false;
+            syncUi(true);
+            if (persist) writePref('playing');
+            fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
             return true;
-        } catch (err) {
+        }).catch(() => {
+            isStarting = false;
             syncUi(false);
             return false;
-        }
+        });
     };
 
     const stopPlayback = ({ persist = true, resetTime = false } = {}) => {
@@ -152,6 +195,7 @@
             startTimer = 0;
         }
         waitingGestureAfterDelay = false;
+        isStarting = false;
         if (persist) writePref('stopped');
         syncUi(false);
 
@@ -163,48 +207,44 @@
         }
 
         const currentVol = audio.volume;
-        fadeVolume(currentVol, 0, 260, () => {
+        fadeVolume(currentVol, 0, 220, () => {
             audio.pause();
+            audio.volume = TARGET_VOLUME;
             if (resetTime) {
                 try { audio.currentTime = 0; } catch (e) {}
             }
         });
     };
 
-    // Déverrouillage silencieux sur le premier geste avant les 8s pour contourner la politique autoplay
-    const onFirstGesture = () => {
-        if (!audioUnlocked && !isPlaying && readPref() !== 'stopped') {
+    // Débloque l'élément audio au tout premier geste (sans jouer avant les 5s)
+    // ou démarre immédiatement si les 5s sont déjà écoulées
+    const onUserActivation = () => {
+        if (readPref() === 'stopped' || isPlaying || isStarting) return;
+
+        if (delayElapsed || waitingGestureAfterDelay) {
+            startPlayback({ fadeMs: 450, persist: true });
+            return;
+        }
+
+        if (!audioUnlocked) {
             audioUnlocked = true;
-            if (waitingGestureAfterDelay) {
-                waitingGestureAfterDelay = false;
-                startPlayback({ fadeMs: 1400, persist: true });
-                return;
-            }
-            // Réchauffe discrètement l'élément audio sans produire de son avant 8s
-            if (audio.preload === 'none') audio.preload = 'auto';
-            const prevMuted = audio.muted;
             audio.muted = true;
             audio.volume = 0;
             const p = audio.play();
             if (p && typeof p.then === 'function') {
-                p.then(() => {
-                    audio.pause();
-                    try { audio.currentTime = 0; } catch (e) {}
-                    audio.muted = prevMuted;
-                }).catch(() => {
-                    audio.muted = prevMuted;
+                p.catch(() => {
+                    audioUnlocked = false;
+                    audio.muted = false;
+                    audio.volume = TARGET_VOLUME;
                 });
             }
-        } else if (waitingGestureAfterDelay && readPref() !== 'stopped') {
-            waitingGestureAfterDelay = false;
-            startPlayback({ fadeMs: 1400, persist: true });
         }
     };
 
-    ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(evt => {
+    ['click', 'touchend', 'pointerup', 'keydown'].forEach(evt => {
         document.addEventListener(evt, e => {
             if (e.target === btn || btn.contains(e.target)) return;
-            onFirstGesture();
+            onUserActivation();
         }, { passive: true, capture: true });
     });
 
@@ -214,11 +254,12 @@
             clearTimeout(startTimer);
             startTimer = 0;
         }
+        delayElapsed = true;
         pausedByVideo = false;
         if (isPlaying) {
             stopPlayback({ persist: true, resetTime: false });
         } else {
-            startPlayback({ fadeMs: 450, persist: true });
+            startPlayback({ fadeMs: 400, persist: true });
         }
     });
 
@@ -238,42 +279,57 @@
         if (!(media instanceof HTMLVideoElement)) return;
         if (pausedByVideo && readPref() !== 'stopped') {
             pausedByVideo = false;
-            startPlayback({ fadeMs: 900, persist: true });
+            startPlayback({ fadeMs: 600, persist: true });
         }
     };
     document.addEventListener('pause', resumeAfterVideo, true);
     document.addEventListener('ended', resumeAfterVideo, true);
 
+    // Mémorise uniquement les navigations internes entre pages du portfolio
+    document.addEventListener('click', e => {
+        const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
+        if (!link) return;
+        const href = link.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || link.target === '_blank' || href.startsWith('mailto:') || href.startsWith('http')) {
+            return;
+        }
+        try {
+            sessionStorage.setItem(INTERNAL_NAV_KEY, '1');
+            saveCurrentTime();
+        } catch (err) {}
+    }, true);
+
     window.addEventListener('pagehide', saveCurrentTime);
     window.addEventListener('beforeunload', saveCurrentTime);
 
-    // Initialisation selon la préférence de session
+    // Initialisation : reprise fluide entre pages internes, sinon attente de 5s à l'entrée sur le site
+    const isInternalNav = consumeInternalNav();
     const initialPref = readPref();
-    if (initialPref === 'playing') {
-        startPlayback({ fadeMs: 650, resumeTime: true, persist: true }).then(ok => {
+
+    if (isInternalNav && initialPref === 'playing') {
+        delayElapsed = true;
+        startPlayback({ fadeMs: 450, resumeTime: true, persist: true }).then(ok => {
             if (!ok) waitingGestureAfterDelay = true;
         });
-    } else if (initialPref !== 'stopped') {
-        // Préchargement léger à 0.8s, puis démarrage à 5 secondes au volume initial
-        preloadTimer = setTimeout(() => {
-            if (readPref() !== 'stopped' && audio.preload === 'none') {
-                audio.preload = 'auto';
-            }
-        }, 800);
-
-        startTimer = setTimeout(async () => {
-            startTimer = 0;
-            if (readPref() === 'stopped' || isPlaying) return;
-            const started = await startPlayback({ fadeMs: 600, persist: true });
-            if (!started) {
-                waitingGestureAfterDelay = true;
-            }
-        }, AUTO_START_DELAY_MS);
+    } else if (!isInternalNav || initialPref !== 'stopped') {
+        // À chaque entrée / rechargement sur le site, on repart proprement sur le délai de 5 secondes
+        if (!isInternalNav && initialPref === 'playing') {
+            try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
+        }
+        if (readPref() !== 'stopped') {
+            startTimer = setTimeout(async () => {
+                startTimer = 0;
+                delayElapsed = true;
+                if (readPref() === 'stopped' || isPlaying) return;
+                const started = await startPlayback({ fadeMs: 500, persist: true });
+                if (!started) {
+                    waitingGestureAfterDelay = true;
+                }
+            }, AUTO_START_DELAY_MS);
+        }
     }
 
-    // Nettoyage léger si besoin
     window.addEventListener('unload', () => {
-        if (preloadTimer) clearTimeout(preloadTimer);
         if (startTimer) clearTimeout(startTimer);
     });
 })();
