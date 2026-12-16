@@ -1,7 +1,7 @@
 (() => {
     const AUDIO_SRC = './src/assets/audio/ambient-theme.mp3';
-    const AUTO_START_DELAY_MS = 8000;
-    const TARGET_VOLUME = 0.16;
+    const AUTO_START_DELAY_MS = 5000;
+    const TARGET_VOLUME = 1;
     const STATE_KEY = 'fd_ambient_audio_state'; // 'playing' | 'stopped'
     const TIME_KEY = 'fd_ambient_audio_time';
 
@@ -205,6 +205,7 @@
     });
 
     btn.addEventListener('click', () => {
+        btn.blur();
         if (startTimer) {
             clearTimeout(startTimer);
             startTimer = 0;
@@ -213,7 +214,7 @@
         if (isPlaying) {
             stopPlayback({ persist: true, resetTime: false });
         } else {
-            startPlayback({ fadeMs: 700, persist: true });
+            startPlayback({ fadeMs: 450, persist: true });
         }
     });
 
@@ -249,17 +250,17 @@
             if (!ok) waitingGestureAfterDelay = true;
         });
     } else if (initialPref !== 'stopped') {
-        // Préchargement léger à 1.5s, puis démarrage doux au-delà de 8 secondes
+        // Préchargement léger à 0.8s, puis démarrage à 5 secondes au volume initial
         preloadTimer = setTimeout(() => {
             if (readPref() !== 'stopped' && audio.preload === 'none') {
                 audio.preload = 'auto';
             }
-        }, 1500);
+        }, 800);
 
         startTimer = setTimeout(async () => {
             startTimer = 0;
             if (readPref() === 'stopped' || isPlaying) return;
-            const started = await startPlayback({ fadeMs: 1800, persist: true });
+            const started = await startPlayback({ fadeMs: 600, persist: true });
             if (!started) {
                 waitingGestureAfterDelay = true;
             }

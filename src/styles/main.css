@@ -2119,19 +2119,20 @@ footer a:hover {
     z-index: 26;
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    padding: 6px 14px 6px 6px;
+    gap: 8px;
+    padding: 8px 14px;
     border-radius: 999px;
-    border: 1px solid var(--line);
+    border: 1px solid rgba(127, 127, 127, .16);
     background: var(--pill);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: var(--tx);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--tx2);
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
+    box-shadow: none;
+    outline: none;
     opacity: 0;
     transform: translateY(10px);
-    transition: opacity .35s ease, transform .3s cubic-bezier(.22, 1, .36, 1), border-color .25s ease, box-shadow .25s ease;
+    transition: opacity .35s ease, transform .3s cubic-bezier(.22, 1, .36, 1), color .25s ease, border-color .25s ease;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -2140,11 +2141,16 @@ footer a:hover {
     transform: translateY(0);
 }
 
-.amb-audio:hover,
+.amb-audio:hover {
+    color: var(--tx);
+    border-color: rgba(127, 127, 127, .32);
+    transform: translateY(-1px);
+}
+
+.amb-audio:focus,
 .amb-audio:focus-visible {
-    border-color: var(--ac);
-    transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, .24);
+    outline: none;
+    border-color: rgba(127, 127, 127, .35);
 }
 
 .amb-audio:active {
@@ -2152,22 +2158,17 @@ footer a:hover {
 }
 
 .amb-ico {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--surf);
+    width: 14px;
+    height: 14px;
     color: var(--tx);
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+    transition: transform .25s ease;
 }
 
-.amb-audio.is-playing .amb-ico {
-    background: var(--on);
-    border-color: var(--on);
-    color: var(--onx);
+.amb-audio.is-playing {
+    color: var(--tx);
 }
 
 .amb-ico svg {
@@ -2473,13 +2474,8 @@ footer a:hover {
     .amb-audio {
         left: 14px;
         bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-        padding: 5px 12px 5px 5px;
+        padding: 7px 12px;
         gap: 7px;
-    }
-
-    .amb-ico {
-        width: 28px;
-        height: 28px;
     }
 
     .marquee {
