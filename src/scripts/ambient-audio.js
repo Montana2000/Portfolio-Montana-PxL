@@ -16,6 +16,7 @@
 
     let isPlaying = false;
     let isStarting = false;
+    let isUnlocking = false;
     let fadeRaf = 0;
     let startTimer = 0;
     let pausedByVideo = false;
@@ -64,7 +65,7 @@
         } catch (e) {}
     };
 
-    // Création du contrôle flottant discret adapté au DA du site (Mute / Écouter)
+    // Contrôle flottant minimaliste adapté au DA du site (Mute / Écouter)
     const btn = document.createElement('button');
     btn.id = 'amb-audio-btn';
     btn.type = 'button';
@@ -106,6 +107,14 @@
         if (label) label.textContent = playing ? 'Mute' : 'Écouter';
     };
 
+    // Synchronise toujours le bouton avec l'état réel de la balise audio
+    audio.addEventListener('play', () => {
+        if (!isUnlocking && !audio.muted) syncUi(true);
+    });
+    audio.addEventListener('pause', () => {
+        if (!isUnlocking) syncUi(false);
+    });
+
     const fadeVolume = (from, to, durationMs, onDone) => {
         if (fadeRaf) cancelAnimationFrame(fadeRaf);
         if (durationMs <= 0) {
@@ -129,8 +138,9 @@
     };
 
     const startPlayback = ({ fadeMs = 450, resumeTime = false, persist = true } = {}) => {
-        if (isStarting || isPlaying) return Promise.resolve(isPlaying);
+        if (isStarting || (isPlaying && !audio.paused)) return Promise.resolve(true);
         isStarting = true;
+        isUnlocking = false;
 
         if (resumeTime) {
             const saved = readSavedTime();
@@ -149,34 +159,25 @@
             }
         }
 
-        // Appel synchrone à audio.play() pour préserver le jeton d'activation utilisateur
-        if (!audio.paused && audio.muted) {
-            try { audio.currentTime = 0; } catch (e) {}
-            audio.muted = false;
-            audio.volume = fadeMs > 0 ? 0.05 : TARGET_VOLUME;
-            isStarting = false;
-            waitingGestureAfterDelay = false;
-            syncUi(true);
-            if (persist) writePref('playing');
-            fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
-            return Promise.resolve(true);
-        }
-
         audio.muted = false;
-        audio.volume = fadeMs > 0 ? 0.05 : TARGET_VOLUME;
+        audio.volume = fadeMs > 0 ? 0.08 : TARGET_VOLUME;
 
         const playPromise = audio.play();
         if (!playPromise || typeof playPromise.then !== 'function') {
             isStarting = false;
             waitingGestureAfterDelay = false;
-            syncUi(true);
-            if (persist) writePref('playing');
+            syncUi(!audio.paused);
+            if (!audio.paused && persist) writePref('playing');
             fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
-            return Promise.resolve(true);
+            return Promise.resolve(!audio.paused);
         }
 
         return playPromise.then(() => {
             isStarting = false;
+            if (audio.paused) {
+                syncUi(false);
+                return false;
+            }
             waitingGestureAfterDelay = false;
             syncUi(true);
             if (persist) writePref('playing');
@@ -196,6 +197,7 @@
         }
         waitingGestureAfterDelay = false;
         isStarting = false;
+        isUnlocking = false;
         if (persist) writePref('stopped');
         syncUi(false);
 
@@ -207,7 +209,7 @@
         }
 
         const currentVol = audio.volume;
-        fadeVolume(currentVol, 0, 220, () => {
+        fadeVolume(currentVol, 0, 200, () => {
             audio.pause();
             audio.volume = TARGET_VOLUME;
             if (resetTime) {
@@ -216,33 +218,47 @@
         });
     };
 
-    // Débloque l'élément audio au tout premier geste (sans jouer avant les 5s)
-    // ou démarre immédiatement si les 5s sont déjà écoulées
+    // Déverrouille l'audio au premier geste (sans son avant 5s)
+    // ou démarre dès le premier geste si les 5s sont déjà écoulées
     const onUserActivation = () => {
         if (readPref() === 'stopped' || isPlaying || isStarting) return;
 
         if (delayElapsed || waitingGestureAfterDelay) {
-            startPlayback({ fadeMs: 450, persist: true });
+            startPlayback({ fadeMs: 450, persist: true }).then(ok => {
+                if (!ok) waitingGestureAfterDelay = true;
+            });
             return;
         }
 
         if (!audioUnlocked) {
             audioUnlocked = true;
+            isUnlocking = true;
             audio.muted = true;
             audio.volume = 0;
             const p = audio.play();
             if (p && typeof p.then === 'function') {
-                p.catch(() => {
+                p.then(() => {
+                    if (!delayElapsed && readPref() !== 'stopped' && !isPlaying) {
+                        audio.pause();
+                        try { audio.currentTime = 0; } catch (e) {}
+                    }
+                    audio.muted = false;
+                    audio.volume = TARGET_VOLUME;
+                    isUnlocking = false;
+                }).catch(() => {
+                    isUnlocking = false;
                     audioUnlocked = false;
                     audio.muted = false;
                     audio.volume = TARGET_VOLUME;
                 });
+            } else {
+                isUnlocking = false;
             }
         }
     };
 
-    ['click', 'touchend', 'pointerup', 'keydown'].forEach(evt => {
-        document.addEventListener(evt, e => {
+    ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, e => {
             if (e.target === btn || btn.contains(e.target)) return;
             onUserActivation();
         }, { passive: true, capture: true });
@@ -279,13 +295,13 @@
         if (!(media instanceof HTMLVideoElement)) return;
         if (pausedByVideo && readPref() !== 'stopped') {
             pausedByVideo = false;
-            startPlayback({ fadeMs: 600, persist: true });
+            startPlayback({ fadeMs: 550, persist: true });
         }
     };
     document.addEventListener('pause', resumeAfterVideo, true);
     document.addEventListener('ended', resumeAfterVideo, true);
 
-    // Mémorise uniquement les navigations internes entre pages du portfolio
+    // Conserve le choix uniquement lors d'une navigation interne entre pages du portfolio
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
         if (!link) return;
@@ -302,7 +318,6 @@
     window.addEventListener('pagehide', saveCurrentTime);
     window.addEventListener('beforeunload', saveCurrentTime);
 
-    // Initialisation : reprise fluide entre pages internes, sinon attente de 5s à l'entrée sur le site
     const isInternalNav = consumeInternalNav();
     const initialPref = readPref();
 
@@ -311,22 +326,20 @@
         startPlayback({ fadeMs: 450, resumeTime: true, persist: true }).then(ok => {
             if (!ok) waitingGestureAfterDelay = true;
         });
-    } else if (!isInternalNav || initialPref !== 'stopped') {
-        // À chaque entrée / rechargement sur le site, on repart proprement sur le délai de 5 secondes
-        if (!isInternalNav && initialPref === 'playing') {
-            try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
-        }
-        if (readPref() !== 'stopped') {
-            startTimer = setTimeout(async () => {
-                startTimer = 0;
-                delayElapsed = true;
-                if (readPref() === 'stopped' || isPlaying) return;
-                const started = await startPlayback({ fadeMs: 500, persist: true });
-                if (!started) {
-                    waitingGestureAfterDelay = true;
-                }
-            }, AUTO_START_DELAY_MS);
-        }
+    } else if (isInternalNav && initialPref === 'stopped') {
+        syncUi(false);
+    } else {
+        // À chaque entrée / rechargement sur le site, on repart proprement pour démarrer à 5 secondes
+        try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
+        startTimer = setTimeout(async () => {
+            startTimer = 0;
+            delayElapsed = true;
+            if (readPref() === 'stopped' || isPlaying) return;
+            const started = await startPlayback({ fadeMs: 500, persist: true });
+            if (!started) {
+                waitingGestureAfterDelay = true;
+            }
+        }, AUTO_START_DELAY_MS);
     }
 
     window.addEventListener('unload', () => {
