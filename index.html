@@ -781,21 +781,21 @@
             <section id="temoignages" class="testi-sec" style="background:var(--bg2)" hidden aria-label="Témoignages">
                 <div class="wrap">
                     <div class="testi-head">
-                        <div>
-                            <span class="lbl rv">06 / TÉMOIGNAGES</span>
-                            <h2 class="rv">
-                                La confiance de ceux qui <span class="accent">collaborent.</span>
-                            </h2>
-                        </div>
-                        <div class="testi-nav" id="testi-nav" hidden>
-                            <span class="testi-count" id="testi-count">01 / 01</span>
-                            <button type="button" class="ib" id="testi-prev" aria-label="Témoignage précédent">←</button>
-                            <button type="button" class="ib" id="testi-next" aria-label="Témoignage suivant">→</button>
-                        </div>
+                        <span class="lbl rv">06 / TÉMOIGNAGES</span>
+                        <h2 class="rv">
+                            La confiance de ceux qui <span class="accent">collaborent.</span>
+                        </h2>
+                        <p class="testi-sub rv">Retours de fondateurs, partenaires et pairs avec qui j’ai façonné des projets.</p>
                     </div>
 
-                    <div class="testi-stage" id="testi-stage"></div>
-                    <div class="testi-dock" id="testi-dock" role="tablist" aria-label="Choisir un témoignage" hidden></div>
+                    <div class="testi-coverflow" id="testi-coverflow">
+                        <button type="button" class="ib testi-arrow prev" id="testi-prev" aria-label="Témoignage précédent">←</button>
+                        <div class="testi-deck" id="testi-deck"></div>
+                        <button type="button" class="ib testi-arrow next" id="testi-next" aria-label="Témoignage suivant">→</button>
+                    </div>
+
+                    <div class="testi-copy" id="testi-copy" aria-live="polite"></div>
+                    <div class="testi-dots" id="testi-dots" role="tablist" aria-label="Navigation des témoignages" hidden></div>
                 </div>
             </section>
 

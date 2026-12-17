@@ -4,30 +4,26 @@ window.PORTFOLIO_TESTIMONIALS = [
         name: 'Djiby Mboup',
         role: 'Fondateur',
         organization: 'AYOS & GENESIS',
-        context: 'AYOS & GENESIS',
         photo: './src/assets/images/testimonials/djiby-mboup.webp',
-        photoPos: '50% 18%',
-        message: "J’ai eu l’occasion de lui confier la gestion de la communication digitale de mes entreprises et j’ai particulièrement apprécié son professionnalisme, sa créativité et son sens des responsabilités.\n\nAu-delà de ses compétences techniques, c’est une personne proactive, à l’écoute, capable de comprendre les besoins d’une entreprise et de les traduire en actions concrètes. Sa capacité d’adaptation, son esprit d’initiative et ses qualités relationnelles sont de véritables atouts."
+        photoPos: '50% 16%',
+        message: "J’ai eu l’occasion de lui confier la communication digitale de mes entreprises et j’ai particulièrement apprécié son professionnalisme, sa créativité et son sens des responsabilités. Proactif et à l’écoute, il sait traduire les besoins d’une entreprise en actions concrètes."
     },
     {
         id: 'taylor-sylva',
         name: 'Taylor Sylva',
-        role: 'Référent digital certifié & coach en référent digital',
-        organization: 'IIBS',
-        context: 'Sonatel Academy · IIBS',
+        role: 'Référent digital certifié & Coach',
+        organization: 'IIBS · Sonatel Academy',
         photo: './src/assets/images/testimonials/taylor-sylva.webp',
-        photoPos: '50% 18%',
-        message: "J’ai eu la chance de partager avec lui une belle expérience de formation à Sonatel Academy, durant laquelle nous avons collaboré sur plusieurs projets de groupe.\n\nCe que j’ai particulièrement apprécié chez lui, c’est sa capacité à travailler en équipe, à partager ses connaissances et à prendre des initiatives. Il est toujours prêt à apprendre, à relever de nouveaux défis et à accompagner les autres lorsqu’ils rencontrent des difficultés.\n\nAu-delà de ses compétences techniques, c’est une personne humaine, persévérante et ouverte d’esprit, avec qui j’ai réellement pris plaisir à travailler."
+        photoPos: '50% 16%',
+        message: "À Sonatel Academy, nous avons collaboré sur plusieurs projets de groupe. J’ai particulièrement apprécié son esprit d’équipe, sa prise d’initiatives et sa disponibilité pour accompagner les autres. Une personne humaine, persévérante et ouverte d’esprit."
     },
     {
         id: 'adji-anta-dabo',
         name: 'Adji Anta Dabo',
-        role: 'CO-FOUNDER & CEO DIGITAL NISA | Digital Manager | Coach Formatrice Orange digital center pour le programme hackeuse | Full-stack Developer | Tester QA',
+        role: 'Co-Founder & CEO Digital Nisa · Coach Formatrice ODC · Full-stack & QA',
         organization: '',
-        chipSub: 'DIGITAL NISA',
-        context: 'Digital Nisa',
         photo: './src/assets/images/testimonials/adji-anta-dabo.webp',
         photoPos: '50% 16%',
-        message: "J’ai eu l’occasion de collaborer avec lui sur plusieurs projets et j’ai particulièrement apprécié son implication, sa créativité et sa capacité à proposer des solutions pertinentes.\n\nC’est une personne dynamique, à l’écoute et dotée d’un véritable esprit de collaboration. Il sait s’adapter aux différentes situations, prendre des initiatives et se remettre en question lorsque cela est nécessaire."
+        message: "J’ai collaboré avec lui sur plusieurs projets et j’ai particulièrement apprécié son implication, sa créativité et la pertinence de ses solutions. Dynamique, à l’écoute et doté d’un véritable esprit d’équipe, il sait s’adapter et avancer avec justesse."
     }
 ];
