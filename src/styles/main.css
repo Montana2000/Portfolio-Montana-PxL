@@ -1432,11 +1432,11 @@ nav.cap a.on {
     -webkit-user-select: none;
     transform-origin: center center;
     transition:
-        transform .62s cubic-bezier(.22, 1, .36, 1),
-        opacity .5s ease,
-        filter .5s ease,
-        box-shadow .5s ease,
-        border-color .4s ease;
+        transform .78s cubic-bezier(.22, 1, .36, 1),
+        opacity .62s ease,
+        filter .62s ease,
+        box-shadow .62s ease,
+        border-color .45s ease;
     will-change: transform, opacity;
 }
 
@@ -1532,7 +1532,7 @@ nav.cap a.on {
     flex-direction: column;
     align-items: center;
     gap: 16px;
-    animation: testiCopyIn .48s cubic-bezier(.22, 1, .36, 1);
+    animation: testiCopyIn .56s cubic-bezier(.22, 1, .36, 1);
 }
 
 @keyframes testiCopyIn {

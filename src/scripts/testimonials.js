@@ -41,7 +41,7 @@
     let autoplayTimer = 0;
     let isPaused = false;
     let suppressNextClick = false;
-    const AUTOPLAY_MS = 6500;
+    const AUTOPLAY_MS = 5000;
 
     // Création des cartes portraits pures (aucun texte ni badge sur la photo)
     deck.innerHTML = items.map((item, idx) => {
@@ -256,18 +256,49 @@
             }
         });
 
-        sec.addEventListener('mouseenter', () => {
-            isPaused = true;
-            if (autoplayTimer) {
-                clearInterval(autoplayTimer);
-                autoplayTimer = 0;
-            }
-        });
+        // Pause longue pour lire tant que le curseur souris reste sur une carte ou sur le message
+        const hoveredTargets = new Set();
+        let touchPauseTimer = 0;
 
-        sec.addEventListener('mouseleave', () => {
-            isPaused = false;
-            resetAutoplay();
-        });
+        const updatePauseState = () => {
+            isPaused = hoveredTargets.size > 0 || touchPauseTimer !== 0;
+            if (isPaused) {
+                if (autoplayTimer) {
+                    clearInterval(autoplayTimer);
+                    autoplayTimer = 0;
+                }
+            } else {
+                resetAutoplay();
+            }
+        };
+
+        const bindHoverTarget = el => {
+            el.addEventListener('pointerenter', e => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                hoveredTargets.add(el);
+                updatePauseState();
+            });
+            el.addEventListener('pointerleave', e => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                hoveredTargets.delete(el);
+                updatePauseState();
+            });
+        };
+
+        slides.forEach(bindHoverTarget);
+        bindHoverTarget(copyEl);
+
+        // Sur mobile/tactile : met en pause 12s le temps de la lecture si le visiteur touche la carte ou le texte
+        const holdForTouchRead = () => {
+            if (touchPauseTimer) clearTimeout(touchPauseTimer);
+            touchPauseTimer = setTimeout(() => {
+                touchPauseTimer = 0;
+                updatePauseState();
+            }, 12000);
+            updatePauseState();
+        };
+        copyEl.addEventListener('touchstart', holdForTouchRead, { passive: true });
+        deck.addEventListener('touchstart', holdForTouchRead, { passive: true });
     } else {
         if (dotsEl) dotsEl.hidden = true;
     }
