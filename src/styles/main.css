@@ -2216,12 +2216,19 @@ footer a:hover {
     animation: amb-wave .85s ease-in-out infinite alternate;
 }
 
-.amb-audio.is-playing .amb-bars i:nth-child(2) {
+.amb-audio.is-muted .amb-bars i {
+    opacity: .32;
+    animation: amb-wave 1.15s ease-in-out infinite alternate;
+}
+
+.amb-audio.is-playing .amb-bars i:nth-child(2),
+.amb-audio.is-muted .amb-bars i:nth-child(2) {
     animation-duration: .62s;
     animation-delay: .12s;
 }
 
-.amb-audio.is-playing .amb-bars i:nth-child(3) {
+.amb-audio.is-playing .amb-bars i:nth-child(3),
+.amb-audio.is-muted .amb-bars i:nth-child(3) {
     animation-duration: .96s;
     animation-delay: .22s;
 }

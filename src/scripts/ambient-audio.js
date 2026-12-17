@@ -2,7 +2,7 @@
     const AUDIO_SRC = './src/assets/audio/ambient-theme.mp3';
     const AUTO_START_DELAY_MS = 5000;
     const TARGET_VOLUME = 0.7;
-    const STATE_KEY = 'fd_ambient_audio_state'; // 'playing' | 'stopped'
+    const STATE_KEY = 'fd_ambient_audio_state'; // 'playing' | 'muted'
     const TIME_KEY = 'fd_ambient_audio_time';
     const INTERNAL_NAV_KEY = 'fd_ambient_internal_nav';
 
@@ -14,9 +14,11 @@
     audio.preload = 'auto';
     audio.volume = TARGET_VOLUME;
 
-    let isPlaying = false;
+    let isAudible = false;
     let isStarting = false;
     let isUnlocking = false;
+    let userMuted = false;
+    let initialStartDone = false;
     let fadeRaf = 0;
     let startTimer = 0;
     let pausedByVideo = false;
@@ -95,24 +97,18 @@
         setTimeout(() => btn.classList.add('is-ready'), 350);
     });
 
-    const syncUi = playing => {
-        isPlaying = playing;
-        btn.classList.toggle('is-playing', playing);
-        btn.setAttribute('aria-pressed', String(playing));
+    const syncUi = (audible, runningMuted = false) => {
+        isAudible = audible;
+        btn.classList.toggle('is-playing', audible);
+        btn.classList.toggle('is-muted', !audible && runningMuted);
+        btn.setAttribute('aria-pressed', String(audible));
         btn.setAttribute(
             'aria-label',
-            playing ? 'Mettre la musique en mute' : 'Écouter la musique d’ambiance'
+            audible ? 'Mettre la musique en mute' : 'Écouter la musique d’ambiance'
         );
         const label = btn.querySelector('.amb-txt');
-        if (label) label.textContent = playing ? 'Mute' : 'Écouter';
+        if (label) label.textContent = audible ? 'Mute' : 'Écouter';
     };
-
-    audio.addEventListener('play', () => {
-        if (!isUnlocking && !audio.muted) syncUi(true);
-    });
-    audio.addEventListener('pause', () => {
-        if (!isUnlocking) syncUi(false);
-    });
 
     const fadeVolume = (from, to, durationMs, onDone) => {
         if (fadeRaf) cancelAnimationFrame(fadeRaf);
@@ -136,23 +132,19 @@
         fadeRaf = requestAnimationFrame(step);
     };
 
-    const seekAndRevealVolume = (saved, fadeMs) => {
-        const reveal = () => fadeVolume(0, TARGET_VOLUME, fadeMs);
+    const seekAndApply = (saved, onReady) => {
         const applySeek = () => {
             try {
                 const target = audio.duration ? (saved % audio.duration) : saved;
                 if (Math.abs(audio.currentTime - target) > 0.25) {
-                    audio.addEventListener('seeked', reveal, { once: true });
+                    audio.addEventListener('seeked', onReady, { once: true });
                     audio.currentTime = target;
-                    // Filet de sécurité si l'événement seeked ne tire pas immédiatement
-                    setTimeout(() => {
-                        if (isPlaying && audio.volume === 0 && !fadeRaf) reveal();
-                    }, 350);
+                    setTimeout(() => onReady(), 350);
                 } else {
-                    reveal();
+                    onReady();
                 }
             } catch (e) {
-                reveal();
+                onReady();
             }
         };
 
@@ -163,54 +155,100 @@
         }
     };
 
-    const startPlayback = ({ fadeMs = 450, resumeTime = false, persist = true } = {}) => {
-        if (isStarting || (isPlaying && !audio.paused)) return Promise.resolve(true);
+    // Suppression définitive des écouteurs globaux après le déclenchement initial (ou dès un Mute)
+    const activationEvents = ['click', 'touchend', 'keydown'];
+    const handleGlobalActivation = e => {
+        if (e.target === btn || btn.contains(e.target)) return;
+        onInitialUserGesture();
+    };
+    const removeActivationListeners = () => {
+        activationEvents.forEach(evt => {
+            window.removeEventListener(evt, handleGlobalActivation, true);
+        });
+    };
+
+    const startPlayback = ({ fadeMs = 450, resumeTime = false, persist = true, startMuted = false } = {}) => {
+        if (isStarting) return Promise.resolve(isAudible);
+        if (!startMuted && userMuted) return Promise.resolve(false);
+
+        const saved = resumeTime ? readSavedTime() : 0;
+
+        // Si la piste tourne déjà en arrière-plan (ex: en mode Mute ou amorce silencieuse initiale),
+        // on enlève juste le mute sans coupure (et on cale à 0:00 uniquement lors du tout premier démarrage auto)
+        if (!audio.paused) {
+            if (startMuted) {
+                audio.muted = true;
+                audio.volume = 0;
+                syncUi(false, true);
+                return Promise.resolve(true);
+            }
+            if (fadeRaf) cancelAnimationFrame(fadeRaf);
+            if (!initialStartDone) {
+                try { audio.currentTime = 0; } catch (e) {}
+            }
+            audio.muted = false;
+            audio.volume = fadeMs > 0 ? 0.05 : TARGET_VOLUME;
+            syncUi(true, false);
+            initialStartDone = true;
+            waitingGestureAfterDelay = false;
+            removeActivationListeners();
+            if (persist) writePref('playing');
+            fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
+            return Promise.resolve(true);
+        }
+
         isStarting = true;
         isUnlocking = false;
 
-        const saved = resumeTime ? readSavedTime() : 0;
-        const needsDelayedReveal = saved > 0;
+        audio.muted = startMuted;
+        audio.volume = (startMuted || saved > 0) ? 0 : (fadeMs > 0 ? 0.05 : TARGET_VOLUME);
 
-        audio.muted = false;
-        audio.volume = needsDelayedReveal ? 0 : (fadeMs > 0 ? 0.05 : TARGET_VOLUME);
-
-        const playPromise = audio.play();
-        if (!playPromise || typeof playPromise.then !== 'function') {
-            isStarting = false;
-            waitingGestureAfterDelay = false;
-            syncUi(!audio.paused);
-            if (!audio.paused) {
-                if (persist) writePref('playing');
-                if (needsDelayedReveal) seekAndRevealVolume(saved, fadeMs);
-                else fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
-            }
-            return Promise.resolve(!audio.paused);
-        }
-
-        return playPromise.then(() => {
+        const onPlaySuccess = () => {
             isStarting = false;
             if (audio.paused) {
-                syncUi(false);
+                syncUi(false, false);
                 return false;
             }
+            if (startMuted || userMuted) {
+                audio.muted = true;
+                audio.volume = 0;
+                if (saved > 0) seekAndApply(saved, () => {});
+                syncUi(false, true);
+                return true;
+            }
+            initialStartDone = true;
             waitingGestureAfterDelay = false;
-            syncUi(true);
+            removeActivationListeners();
+            syncUi(true, false);
             if (persist) writePref('playing');
-            if (needsDelayedReveal) {
-                seekAndRevealVolume(saved, fadeMs);
+            if (saved > 0) {
+                let done = false;
+                seekAndApply(saved, () => {
+                    if (done || userMuted) return;
+                    done = true;
+                    fadeVolume(0, TARGET_VOLUME, fadeMs);
+                });
             } else {
                 fadeVolume(audio.volume, TARGET_VOLUME, fadeMs);
             }
             return true;
-        }).catch(() => {
+        };
+
+        const playPromise = audio.play();
+        if (!playPromise || typeof playPromise.then !== 'function') {
+            return Promise.resolve(onPlaySuccess());
+        }
+
+        return playPromise.then(onPlaySuccess).catch(() => {
             isStarting = false;
-            audio.volume = TARGET_VOLUME;
-            syncUi(false);
+            if (!startMuted) audio.volume = TARGET_VOLUME;
+            syncUi(false, false);
             return false;
         });
     };
 
-    const stopPlayback = ({ persist = true, resetTime = false } = {}) => {
+    // Coupe le son en laissant la musique continuer silencieusement en arrière-plan
+    const mutePlayback = ({ persist = true } = {}) => {
         if (startTimer) {
             clearTimeout(startTimer);
             startTimer = 0;
@@ -218,29 +256,32 @@
         waitingGestureAfterDelay = false;
         isStarting = false;
         isUnlocking = false;
-        if (persist) writePref('stopped');
-        syncUi(false);
+        if (persist) {
+            userMuted = true;
+            initialStartDone = true;
+            removeActivationListeners();
+            writePref('muted');
+        }
+        syncUi(false, true);
 
         if (audio.paused) {
-            if (resetTime) {
-                try { audio.currentTime = 0; } catch (e) {}
-            }
+            // Si on mute avant même que la piste ait commencé, on la lance en sourdine si autorisé
+            startPlayback({ fadeMs: 0, persist: false, startMuted: true });
             return;
         }
 
         const currentVol = audio.volume;
-        fadeVolume(currentVol, 0, 200, () => {
-            audio.pause();
-            audio.volume = TARGET_VOLUME;
-            if (resetTime) {
-                try { audio.currentTime = 0; } catch (e) {}
-            }
+        fadeVolume(currentVol, 0, 180, () => {
+            audio.muted = true;
         });
     };
 
-    // Débloque l'audio au premier geste validé (click / touchend / keydown) sans chevauchement
-    const onUserActivation = () => {
-        if (readPref() === 'stopped' || isPlaying || isStarting || isUnlocking) return;
+    // Déclenchement initial uniquement au tout début avant que l'utilisateur n'ait muté ou déjà lancé le son
+    function onInitialUserGesture() {
+        if (userMuted || initialStartDone || isAudible || isStarting || isUnlocking) {
+            if (userMuted || initialStartDone) removeActivationListeners();
+            return;
+        }
 
         if (delayElapsed || waitingGestureAfterDelay) {
             startPlayback({ fadeMs: 450, persist: true }).then(ok => {
@@ -257,13 +298,11 @@
             const p = audio.play();
             if (p && typeof p.then === 'function') {
                 p.then(() => {
-                    if (!delayElapsed && readPref() !== 'stopped' && !isPlaying) {
-                        audio.pause();
-                        try { audio.currentTime = 0; } catch (e) {}
-                    }
-                    audio.muted = false;
-                    audio.volume = TARGET_VOLUME;
                     isUnlocking = false;
+                    // La piste tourne silencieusement jusqu'à la fin des 5 secondes sans aucune coupure
+                    if (delayElapsed && !userMuted) {
+                        startPlayback({ fadeMs: 450, persist: true });
+                    }
                 }).catch(() => {
                     isUnlocking = false;
                     audioUnlocked = false;
@@ -274,15 +313,13 @@
                 isUnlocking = false;
             }
         }
-    };
+    }
 
-    ['click', 'touchend', 'keydown'].forEach(evt => {
-        window.addEventListener(evt, e => {
-            if (e.target === btn || btn.contains(e.target)) return;
-            onUserActivation();
-        }, { passive: true, capture: true });
+    activationEvents.forEach(evt => {
+        window.addEventListener(evt, handleGlobalActivation, { passive: true, capture: true });
     });
 
+    // Seul ce bouton permet de muter ou d'écouter tout au long du parcours
     btn.addEventListener('click', () => {
         btn.blur();
         if (startTimer) {
@@ -290,37 +327,42 @@
             startTimer = 0;
         }
         delayElapsed = true;
+        initialStartDone = true;
+        waitingGestureAfterDelay = false;
+        removeActivationListeners();
         pausedByVideo = false;
-        if (isPlaying) {
-            stopPlayback({ persist: true, resetTime: false });
+
+        if (isAudible) {
+            mutePlayback({ persist: true });
         } else {
-            startPlayback({ fadeMs: 400, persist: true });
+            userMuted = false;
+            startPlayback({ fadeMs: 350, persist: true, startMuted: false });
         }
     });
 
-    // Gestion des vidéos sonores du site (ne jamais superposer deux sons)
+    // Si une vidéo avec son est lancée alors que l'ambiance est audible (non mutée par l'utilisateur),
+    // on la met en sourdine temporaire sans jamais annuler un choix Mute explicite de l'utilisateur
     document.addEventListener('play', e => {
         const media = e.target;
-        if (!(media instanceof HTMLVideoElement)) return;
-        if (media.muted) return;
-        if (isPlaying) {
+        if (!(media instanceof HTMLVideoElement) || media.muted) return;
+        if (isAudible && !userMuted) {
             pausedByVideo = true;
-            stopPlayback({ persist: false });
+            mutePlayback({ persist: false });
         }
     }, true);
 
     const resumeAfterVideo = e => {
         const media = e.target;
         if (!(media instanceof HTMLVideoElement)) return;
-        if (pausedByVideo && readPref() !== 'stopped') {
+        if (pausedByVideo && !userMuted) {
             pausedByVideo = false;
-            startPlayback({ fadeMs: 550, persist: true });
+            startPlayback({ fadeMs: 500, persist: true, startMuted: false });
         }
     };
     document.addEventListener('pause', resumeAfterVideo, true);
     document.addEventListener('ended', resumeAfterVideo, true);
 
-    // Conserve la lecture sans coupure brute lors des liens de navigation interne
+    // Conserve l'état Mute / Écouter lors des navigations entre pages internes
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
         if (!link) return;
@@ -340,21 +382,27 @@
     const isInternalNav = consumeInternalNav();
     const initialPref = readPref();
 
-    if (isInternalNav && initialPref === 'playing') {
+    if (isInternalNav && initialPref === 'muted') {
+        // L'utilisateur a choisi Mute : jamais de démarrage au clic ailleurs, mais la piste continue silencieusement
+        userMuted = true;
+        delayElapsed = true;
+        initialStartDone = true;
+        removeActivationListeners();
+        syncUi(false, true);
+        startPlayback({ fadeMs: 0, resumeTime: true, persist: false, startMuted: true });
+    } else if (isInternalNav && initialPref === 'playing') {
         delayElapsed = true;
         startPlayback({ fadeMs: 450, resumeTime: true, persist: true }).then(ok => {
             if (!ok) waitingGestureAfterDelay = true;
         });
-    } else if (isInternalNav && initialPref === 'stopped') {
-        syncUi(false);
     } else {
         try { sessionStorage.removeItem(STATE_KEY); } catch (e) {}
         startTimer = setTimeout(async () => {
             startTimer = 0;
             delayElapsed = true;
-            if (readPref() === 'stopped' || isPlaying) return;
+            if (userMuted || isAudible) return;
             const started = await startPlayback({ fadeMs: 500, persist: true });
-            if (!started) {
+            if (!started && !userMuted) {
                 waitingGestureAfterDelay = true;
             }
         }, AUTO_START_DELAY_MS);
