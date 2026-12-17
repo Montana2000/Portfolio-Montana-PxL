@@ -1364,7 +1364,12 @@ nav.cap a.on {
    Témoignages (Grille Corporate & Éclairage au Survol)
    ========================================================================== */
 .testi-sec {
+    padding-top: 64px;
     overflow: hidden;
+}
+
+.tools-sec {
+    padding-bottom: 56px;
 }
 
 .testi-sec[hidden] {
@@ -2730,6 +2735,14 @@ footer a:hover {
         align-items: flex-start;
         gap: 12px;
         margin-bottom: 28px;
+    }
+
+    .tools-sec {
+        padding-bottom: 40px;
+    }
+
+    .testi-sec {
+        padding-top: 48px;
     }
 
     .testi-grid {
