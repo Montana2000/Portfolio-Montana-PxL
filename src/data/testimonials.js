@@ -4,8 +4,8 @@ window.PORTFOLIO_TESTIMONIALS = [
         name: 'Djiby Mboup',
         role: 'Fondateur',
         organization: 'AYOS & GENESIS',
-        photo: './src/assets/images/testimonials/djiby-mboup.webp?v=2',
-        photoPos: '58% 12%',
+        photo: './src/assets/images/testimonials/djiby-mboup.webp?v=3',
+        photoPos: '52% 20%',
         message: "J’ai eu l’occasion de lui confier la communication digitale de mes entreprises et j’ai particulièrement apprécié son professionnalisme, sa créativité et son sens des responsabilités. Proactif et à l’écoute, il sait traduire les besoins d’une entreprise en actions concrètes."
     },
     {
