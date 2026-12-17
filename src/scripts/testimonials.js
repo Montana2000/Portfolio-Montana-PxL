@@ -35,14 +35,14 @@
     const dotsEl = document.getElementById('testi-dots');
     if (!grid) return;
 
-    grid.innerHTML = items.map((item, idx) => {
+    const renderCardHtml = (item, idx, isClone = false) => {
         const roleLine = [item.role, item.organization].filter(Boolean).map(esc).join(' · ');
         const avatarHtml = item.photo
-            ? `<img src="${esc(item.photo)}" alt="${esc(item.name)}" style="object-position:${esc(item.photoPos || '50% 16%')}" loading="lazy" decoding="async">`
+            ? `<img src="${esc(item.photo)}" alt="${isClone ? '' : esc(item.name)}" style="object-position:${esc(item.photoPos || '50% 16%')}" loading="lazy" decoding="async">`
             : `<div class="testi-fallback" aria-hidden="true">${esc(initialsOf(item.name))}</div>`;
 
         return `
-            <article class="testi-card" data-testi-idx="${idx}" style="--ti:${idx}">
+            <article class="testi-card is-in" data-testi-idx="${idx}"${isClone ? ' aria-hidden="true"' : ''}>
                 <span class="testi-card-sheen" aria-hidden="true"></span>
                 <div class="testi-left">
                     <span class="testi-qmark" aria-hidden="true">“</span>
@@ -55,74 +55,85 @@
                 <div class="testi-photo">${avatarHtml}</div>
             </article>
         `;
-    }).join('');
+    };
+
+    // Duplication des cartes pour un défilement continu sans coupure
+    const renderItems = items.length > 1
+        ? [
+            ...items.map((item, idx) => renderCardHtml(item, idx, false)),
+            ...items.map((item, idx) => renderCardHtml(item, idx, true))
+        ]
+        : items.map((item, idx) => renderCardHtml(item, idx, false));
+
+    grid.innerHTML = renderItems.join('');
 
     const cards = [...grid.querySelectorAll('.testi-card')];
-    const mobileMq = window.matchMedia('(max-width: 900px)');
-    let activeIdx = mobileMq.matches ? 0 : Math.min(1, cards.length - 1);
-    let hoverIdx = -1;
+    let hoverCard = null;
     let touchPauseTimer = 0;
-    let cycleTimer = 0;
-    let programmaticScroll = false;
-    const CYCLE_MS = 5000;
+    let rafId = 0;
+    let lastTs = 0;
+    let scrollAcc = 0;
+    const SPEED_PX_PER_SEC = 42;
 
-    const syncDots = targetIdx => {
+    const syncDots = activeIdx => {
         if (!dotsEl) return;
         dotsEl.querySelectorAll('.testi-dot').forEach((d, idx) => {
-            d.classList.toggle('on', idx === targetIdx);
+            d.classList.toggle('on', idx === activeIdx);
         });
     };
 
-    const syncHighlight = () => {
-        const targetIdx = hoverIdx >= 0 ? hoverIdx : activeIdx;
-        cards.forEach((card, idx) => {
-            const on = idx === targetIdx;
-            card.classList.toggle('is-active', on);
-            if (!on && hoverIdx < 0) {
-                card.style.removeProperty('--mx');
-                card.style.removeProperty('--my');
+    const getLoopWidth = () => {
+        if (items.length <= 1) return 0;
+        const firstClone = cards[items.length];
+        if (!firstClone) return grid.scrollWidth / 2;
+        return firstClone.offsetLeft - cards[0].offsetLeft;
+    };
+
+    const updateActiveDotFromScroll = () => {
+        if (!dotsEl || items.length <= 1) return;
+        const gridRect = grid.getBoundingClientRect();
+        const center = gridRect.left + gridRect.width / 2;
+        let closest = 0;
+        let minDist = Infinity;
+        cards.forEach((c, idx) => {
+            const r = c.getBoundingClientRect();
+            const cardCenter = r.left + r.width / 2;
+            const dist = Math.abs(cardCenter - center);
+            if (dist < minDist) {
+                minDist = dist;
+                closest = idx % items.length;
             }
         });
-        syncDots(targetIdx);
+        syncDots(closest);
     };
 
-    const scrollCardIntoView = idx => {
-        const card = cards[idx];
-        if (!card) return;
-        const padLeft = parseFloat(getComputedStyle(grid).paddingLeft) || 0;
-        const delta = card.getBoundingClientRect().left - grid.getBoundingClientRect().left - padLeft;
-        const targetLeft = Math.max(0, grid.scrollLeft + delta);
-        programmaticScroll = true;
-        grid.scrollTo({ left: targetLeft, behavior: 'smooth' });
-        setTimeout(() => {
-            programmaticScroll = false;
-        }, 650);
-    };
+    const tick = ts => {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(64, ts - lastTs);
+        lastTs = ts;
 
-    const startCycle = () => {
-        if (cycleTimer) {
-            clearInterval(cycleTimer);
-            cycleTimer = 0;
+        if (items.length > 1 && !hoverCard && touchPauseTimer === 0) {
+            scrollAcc += (SPEED_PX_PER_SEC * dt) / 1000;
+            if (scrollAcc >= 1) {
+                const step = Math.floor(scrollAcc);
+                scrollAcc -= step;
+                const loopW = getLoopWidth();
+                let nextLeft = grid.scrollLeft + step;
+                if (loopW > 0 && nextLeft >= loopW) {
+                    nextLeft -= loopW;
+                }
+                grid.scrollLeft = nextLeft;
+            }
         }
-        if (cards.length <= 1 || hoverIdx >= 0 || touchPauseTimer !== 0) return;
-        cycleTimer = setInterval(() => {
-            activeIdx = (activeIdx + 1) % cards.length;
-            syncHighlight();
-            scrollCardIntoView(activeIdx);
-        }, CYCLE_MS);
+        rafId = requestAnimationFrame(tick);
     };
 
-    // Suivi fluide du curseur + pause de lecture quand la souris reste sur une carte
-    cards.forEach((card, idx) => {
+    // Pause immédiate dès que le curseur s'arrête sur une carte pour lire tranquillement
+    cards.forEach(card => {
         card.addEventListener('pointerenter', e => {
             if (e.pointerType && e.pointerType !== 'mouse') return;
-            hoverIdx = idx;
-            activeIdx = idx;
-            if (cycleTimer) {
-                clearInterval(cycleTimer);
-                cycleTimer = 0;
-            }
-            syncHighlight();
+            hoverCard = card;
+            card.classList.add('is-active');
         });
 
         card.addEventListener('pointermove', e => {
@@ -136,87 +147,50 @@
 
         card.addEventListener('pointerleave', e => {
             if (e.pointerType && e.pointerType !== 'mouse') return;
-            if (hoverIdx === idx) {
-                hoverIdx = -1;
-                syncHighlight();
-                startCycle();
+            card.classList.remove('is-active');
+            card.style.removeProperty('--mx');
+            card.style.removeProperty('--my');
+            if (hoverCard === card) {
+                hoverCard = null;
+                lastTs = 0;
             }
         });
     });
 
-    // Pause longue sur mobile quand le visiteur touche ou balaye les cartes pour lire
+    // Sur mobile/tactile : pause de 10s quand le visiteur touche ou balaye pour lire
     const holdTouchReading = () => {
         if (touchPauseTimer) clearTimeout(touchPauseTimer);
-        if (cycleTimer) {
-            clearInterval(cycleTimer);
-            cycleTimer = 0;
-        }
         touchPauseTimer = setTimeout(() => {
             touchPauseTimer = 0;
-            startCycle();
-        }, 12000);
+            lastTs = 0;
+        }, 10000);
     };
 
     grid.addEventListener('touchstart', holdTouchReading, { passive: true });
+    grid.addEventListener('scroll', updateActiveDotFromScroll, { passive: true });
 
-    // Points indicateurs synchronisés au scroll horizontal sur mobile
-    if (dotsEl && cards.length > 1) {
+    if (dotsEl && items.length > 1) {
         dotsEl.hidden = false;
-        dotsEl.innerHTML = cards.map((_, idx) => `
+        dotsEl.innerHTML = items.map((_, idx) => `
             <button type="button" class="testi-dot${idx === 0 ? ' on' : ''}" aria-label="Voir le témoignage ${idx + 1}" data-dot-idx="${idx}"></button>
         `).join('');
 
         dotsEl.querySelectorAll('.testi-dot').forEach(dot => {
             dot.addEventListener('click', () => {
                 const idx = Number(dot.dataset.dotIdx);
-                activeIdx = idx;
-                syncHighlight();
-                scrollCardIntoView(idx);
-                holdTouchReading();
-            });
-        });
-
-        let scrollRaf = 0;
-        grid.addEventListener('scroll', () => {
-            if (!mobileMq.matches) return;
-            if (!programmaticScroll) holdTouchReading();
-            if (scrollRaf) cancelAnimationFrame(scrollRaf);
-            scrollRaf = requestAnimationFrame(() => {
-                const gridRect = grid.getBoundingClientRect();
-                const center = gridRect.left + gridRect.width / 2;
-                let closest = 0;
-                let minDist = Infinity;
-                cards.forEach((c, idx) => {
-                    const r = c.getBoundingClientRect();
-                    const cardCenter = r.left + r.width / 2;
-                    const dist = Math.abs(cardCenter - center);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        closest = idx;
-                    }
-                });
-                activeIdx = closest;
-                cards.forEach((card, idx) => card.classList.toggle('is-active', idx === closest));
-                syncDots(closest);
-            });
-        }, { passive: true });
-    }
-
-    syncHighlight();
-    startCycle();
-
-    if ('IntersectionObserver' in window) {
-        const cardObserver = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-in');
-                    cardObserver.unobserve(entry.target);
+                const card = cards[idx];
+                if (card) {
+                    const targetLeft = Math.max(0, card.offsetLeft - cards[0].offsetLeft);
+                    grid.scrollTo({ left: targetLeft, behavior: 'smooth' });
+                    syncDots(idx);
+                    holdTouchReading();
                 }
             });
-        }, { threshold: 0.14 });
-        cards.forEach(c => cardObserver.observe(c));
-    } else {
-        cards.forEach(c => c.classList.add('is-in'));
+        });
+    }
+
+    if (items.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        rafId = requestAnimationFrame(tick);
     }
 
     if (window.ScrollReveal && typeof window.ScrollReveal.refresh === 'function') {
