@@ -5,7 +5,7 @@ window.PORTFOLIO_TESTIMONIALS = [
         role: 'Fondateur',
         organization: 'AYOS & GENESIS',
         photo: './src/assets/images/testimonials/djiby-mboup.webp',
-        photoPos: '50% 16%',
+        photoPos: '50% 0%',
         message: "J’ai eu l’occasion de lui confier la communication digitale de mes entreprises et j’ai particulièrement apprécié son professionnalisme, sa créativité et son sens des responsabilités. Proactif et à l’écoute, il sait traduire les besoins d’une entreprise en actions concrètes."
     },
     {
@@ -14,7 +14,7 @@ window.PORTFOLIO_TESTIMONIALS = [
         role: 'Référent digital certifié & coach en référent digital',
         organization: 'IIBS',
         photo: './src/assets/images/testimonials/taylor-sylva.webp',
-        photoPos: '50% 16%',
+        photoPos: '50% 6%',
         message: "À Sonatel Academy, nous avons collaboré sur plusieurs projets de groupe. J’ai particulièrement apprécié son esprit d’équipe, sa prise d’initiatives et sa disponibilité pour accompagner les autres. Une personne humaine, persévérante et ouverte d’esprit."
     },
     {
@@ -23,7 +23,7 @@ window.PORTFOLIO_TESTIMONIALS = [
         role: 'Co-Founder & CEO Digital Nisa · Coach Formatrice ODC · Full-stack & QA',
         organization: '',
         photo: './src/assets/images/testimonials/adji-anta-dabo.webp',
-        photoPos: '50% 16%',
+        photoPos: '50% 6%',
         message: "J’ai collaboré avec lui sur plusieurs projets et j’ai particulièrement apprécié son implication, sa créativité et la pertinence de ses solutions. Dynamique, à l’écoute et doté d’un véritable esprit d’équipe, il sait s’adapter et avancer avec justesse."
     }
 ];
