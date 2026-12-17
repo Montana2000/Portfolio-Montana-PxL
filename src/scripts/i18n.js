@@ -14,6 +14,10 @@
             'Creating with <span class="accent">meaning.</span>',
         'Imaginer, concevoir, transformer.':
             'Imagine, <span class="accent">design, transform.</span>',
+        'La créativité au service du digital.':
+            'Creativity at the service of <span class="accent">digital.</span>',
+        'Chaque création commence par une intention.':
+            'Every creation begins with <span class="accent">an intention.</span>',
         'La simplicité comme exigence.':
             'Simplicity as <span class="accent">a standard.</span>',
         'Des outils au service des idées.':
@@ -94,6 +98,15 @@
         'ILS M\'ONT FAIT CONFIANCE': 'TRUSTED BY',
         'Organisations, marques et projets accompagnés.': 'Organizations, brands & projects supported.',
         '03 / MES COMPÉTENCES': '03 / MY EXPERTISE',
+        'Branding et identité visuelle': 'Branding & visual identity',
+        'Définition des univers visuels, concepts créatifs, moodboards et cohérence graphique.':
+            'Defining visual universes, creative concepts, moodboards, and graphic consistency.',
+        'Création de logos, chartes graphiques et systèmes d\'identité.':
+            'Logo design, brand guidelines, and identity systems.',
+        'Conception d\'interfaces modernes, intuitives et centrées sur l\'utilisateur.':
+            'Designing modern, intuitive, user-centered interfaces.',
+        'Communication digitale': 'Digital communication',
+        'Stratégie digitale': 'Digital strategy',
         'Identité visuelle, design graphique, direction artistique et expériences digitales sur mesure.':
             'Visual identity, graphic design, art direction, and bespoke digital experiences.',
         'Design d’interfaces (UI/UX), développement front-end, maquettes interactives et sites vitrines modernes.':
@@ -102,6 +115,12 @@
             'Digital strategy, project management, social media content, training, and coaching.',
         '04 / MON APPROCHE': '04 / MY APPROACH',
         'Comprendre': 'Understand',
+        'Analyser les besoins, les objectifs et le contexte.':
+            'Analyze needs, objectives, and context.',
+        'Définir le concept créatif, l\'univers graphique et les intentions.':
+            'Define the creative concept, visual universe, and intentions.',
+        'Transformer les idées en designs, prototypes et supports visuels.':
+            'Transform ideas into designs, prototypes, and visual assets.',
         'Analyser votre besoin, votre audience et vos objectifs stratégiques.':
             'Analyze your needs, your audience, and your strategic goals.',
         'Structurer': 'Structure',
@@ -139,7 +158,17 @@
         'Urgent (moins de 2 semaines)': 'Urgent (under 2 weeks)',
         '1 à 2 mois': '1 to 2 months',
         'Flexible': 'Flexible',
+        'Description du besoin': 'Project description',
+        'Envoyer mon message': 'Send my message',
         'Envoyer la demande': 'Send request',
+        '« J’ai eu l’occasion de lui confier la communication digitale de mes entreprises et j’ai particulièrement apprécié son professionnalisme, sa créativité et son sens des responsabilités. Proactif et à l’écoute, il sait traduire les besoins d’une entreprise en actions concrètes. »':
+            '“I had the opportunity to entrust him with the digital communication of my companies and I particularly appreciated his professionalism, creativity, and sense of responsibility. Proactive and attentive, he knows how to translate business needs into concrete actions.”',
+        '« Un jeune homme d’une finesse d’esprit remarquable, très intelligent, ambitieux mais humble. Croiser son chemin et le côtoyer depuis maintenant quelques années me permettent d’affirmer en toute objectivité que Fodé est d’une fidélité en amitié sans commune mesure et d’une courtoisie à toute épreuve. Il est correct et digne de confiance. Quand on collabore avec lui, on peut avoir l’esprit tranquille du début à la fin. »':
+            '“A young man of remarkable wit, very intelligent, ambitious yet humble. Crossing paths and working alongside him for several years allows me to say objectively that Fodé is a loyal friend and unfailingly courteous. He is upright and trustworthy. When collaborating with him, you have peace of mind from start to finish.”',
+        '« À Sonatel Academy, nous avons collaboré sur plusieurs projets de groupe. J’ai particulièrement apprécié son esprit d’équipe, sa prise d’initiatives et sa disponibilité pour accompagner les autres. Une personne humaine, persévérante et ouverte d’esprit. »':
+            '“At Sonatel Academy, we collaborated on several group projects. I particularly appreciated his team spirit, initiative, and willingness to support others. A humane, persevering, and open-minded person.”',
+        '« J’ai collaboré avec lui sur plusieurs projets et j’ai particulièrement apprécié son implication, sa créativité et la pertinence de ses solutions. Dynamique, à l’écoute et doté d’un véritable esprit d’équipe, il sait s’adapter et avancer avec justesse. »':
+            '“I collaborated with him on several projects and particularly appreciated his dedication, creativity, and the relevance of his solutions. Dynamic, attentive, and a true team player, he adapts and moves forward with precision.”',
         'Navigation': 'Navigation',
         'Réseaux': 'Socials',
         'Coordonnées': 'Contact',
@@ -270,7 +299,7 @@
         }
     };
 
-    const SELECTOR = 'header a, header button, main h1, main h2, main h3, main p, main span, main a, main button, main label, main option, main input, main textarea, main small, footer h4, footer a, footer span, footer p, footer li, .pmod h3, .pmod p, .pmod span, .pmod a, .pmod button, .amb-txt';
+    const SELECTOR = 'header a, header button, main h1, main h2, main h3, main p, main span, main a, main button, main label, main option, main input, main textarea, main small, main blockquote, footer h4, footer a, footer span, footer p, footer li, .pmod h3, .pmod p, .pmod span, .pmod a, .pmod button, .amb-txt';
 
     const applyLanguage = lang => {
         document.documentElement.lang = lang;
