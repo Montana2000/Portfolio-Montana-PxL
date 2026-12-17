@@ -2696,11 +2696,16 @@ footer a:hover {
     .testi-grid {
         display: flex;
         gap: 14px;
+        margin: 0 -16px;
+        padding: 8px 16px 14px;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
-        padding: 4px 0 8px;
+        scroll-padding-inline: 16px;
+        scroll-behavior: smooth;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+        overscroll-behavior-x: contain;
     }
 
     .testi-grid::-webkit-scrollbar {
@@ -2708,10 +2713,18 @@ footer a:hover {
     }
 
     .testi-card {
-        flex: 0 0 86%;
+        flex: 0 0 84%;
+        max-width: 340px;
         scroll-snap-align: start;
         padding: 26px 22px;
         border-radius: 20px;
+        opacity: 1;
+        transform: none;
+    }
+
+    .testi-card.is-in.is-active,
+    .testi-card.is-in:hover {
+        transform: none;
     }
 
     .testi-avatar {

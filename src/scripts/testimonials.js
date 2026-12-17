@@ -55,10 +55,20 @@
     }).join('');
 
     const cards = [...grid.querySelectorAll('.testi-card')];
-    let activeIdx = Math.min(1, cards.length - 1);
+    const mobileMq = window.matchMedia('(max-width: 900px)');
+    let activeIdx = mobileMq.matches ? 0 : Math.min(1, cards.length - 1);
     let hoverIdx = -1;
+    let touchPauseTimer = 0;
     let cycleTimer = 0;
+    let programmaticScroll = false;
     const CYCLE_MS = 5000;
+
+    const syncDots = targetIdx => {
+        if (!dotsEl) return;
+        dotsEl.querySelectorAll('.testi-dot').forEach((d, idx) => {
+            d.classList.toggle('on', idx === targetIdx);
+        });
+    };
 
     const syncHighlight = () => {
         const targetIdx = hoverIdx >= 0 ? hoverIdx : activeIdx;
@@ -70,6 +80,20 @@
                 card.style.removeProperty('--my');
             }
         });
+        syncDots(targetIdx);
+    };
+
+    const scrollCardIntoView = idx => {
+        const card = cards[idx];
+        if (!card || !mobileMq.matches) return;
+        const padLeft = parseFloat(getComputedStyle(grid).paddingLeft) || 0;
+        const delta = card.getBoundingClientRect().left - grid.getBoundingClientRect().left - padLeft;
+        const targetLeft = Math.max(0, grid.scrollLeft + delta);
+        programmaticScroll = true;
+        grid.scrollTo({ left: targetLeft, behavior: 'smooth' });
+        setTimeout(() => {
+            programmaticScroll = false;
+        }, 650);
     };
 
     const startCycle = () => {
@@ -77,10 +101,13 @@
             clearInterval(cycleTimer);
             cycleTimer = 0;
         }
-        if (cards.length <= 1 || hoverIdx >= 0) return;
+        if (cards.length <= 1 || hoverIdx >= 0 || touchPauseTimer !== 0) return;
         cycleTimer = setInterval(() => {
             activeIdx = (activeIdx + 1) % cards.length;
             syncHighlight();
+            if (mobileMq.matches) {
+                scrollCardIntoView(activeIdx);
+            }
         }, CYCLE_MS);
     };
 
@@ -116,6 +143,21 @@
         });
     });
 
+    // Pause longue sur mobile quand le visiteur touche ou balaye les cartes pour lire
+    const holdTouchReading = () => {
+        if (touchPauseTimer) clearTimeout(touchPauseTimer);
+        if (cycleTimer) {
+            clearInterval(cycleTimer);
+            cycleTimer = 0;
+        }
+        touchPauseTimer = setTimeout(() => {
+            touchPauseTimer = 0;
+            startCycle();
+        }, 12000);
+    };
+
+    grid.addEventListener('touchstart', holdTouchReading, { passive: true });
+
     // Points indicateurs synchronisés au scroll horizontal sur mobile
     if (dotsEl && cards.length > 1) {
         dotsEl.hidden = false;
@@ -123,36 +165,38 @@
             <button type="button" class="testi-dot${idx === 0 ? ' on' : ''}" aria-label="Voir le témoignage ${idx + 1}" data-dot-idx="${idx}"></button>
         `).join('');
 
-        const dots = [...dotsEl.querySelectorAll('.testi-dot')];
-        dots.forEach(dot => {
+        dotsEl.querySelectorAll('.testi-dot').forEach(dot => {
             dot.addEventListener('click', () => {
                 const idx = Number(dot.dataset.dotIdx);
-                const card = cards[idx];
-                if (card) {
-                    grid.scrollTo({
-                        left: card.offsetLeft - grid.offsetLeft,
-                        behavior: 'smooth'
-                    });
-                }
+                activeIdx = idx;
+                syncHighlight();
+                scrollCardIntoView(idx);
+                holdTouchReading();
             });
         });
 
         let scrollRaf = 0;
         grid.addEventListener('scroll', () => {
+            if (!mobileMq.matches) return;
+            if (!programmaticScroll) holdTouchReading();
             if (scrollRaf) cancelAnimationFrame(scrollRaf);
             scrollRaf = requestAnimationFrame(() => {
-                const center = grid.scrollLeft + grid.clientWidth / 2;
+                const gridRect = grid.getBoundingClientRect();
+                const center = gridRect.left + gridRect.width / 2;
                 let closest = 0;
                 let minDist = Infinity;
                 cards.forEach((c, idx) => {
-                    const cardCenter = (c.offsetLeft - grid.offsetLeft) + c.offsetWidth / 2;
+                    const r = c.getBoundingClientRect();
+                    const cardCenter = r.left + r.width / 2;
                     const dist = Math.abs(cardCenter - center);
                     if (dist < minDist) {
                         minDist = dist;
                         closest = idx;
                     }
                 });
-                dots.forEach((d, idx) => d.classList.toggle('on', idx === closest));
+                activeIdx = closest;
+                cards.forEach((card, idx) => card.classList.toggle('is-active', idx === closest));
+                syncDots(closest);
             });
         }, { passive: true });
     }
