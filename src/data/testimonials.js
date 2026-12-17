@@ -11,8 +11,8 @@ window.PORTFOLIO_TESTIMONIALS = [
     {
         id: 'taylor-sylva',
         name: 'Taylor Sylva',
-        role: 'Référent digital certifié & Coach',
-        organization: 'IIBS · Sonatel Academy',
+        role: 'Référent digital certifié & coach en référent digital',
+        organization: 'IIBS',
         photo: './src/assets/images/testimonials/taylor-sylva.webp',
         photoPos: '50% 16%',
         message: "À Sonatel Academy, nous avons collaboré sur plusieurs projets de groupe. J’ai particulièrement apprécié son esprit d’équipe, sa prise d’initiatives et sa disponibilité pour accompagner les autres. Une personne humaine, persévérante et ouverte d’esprit."
