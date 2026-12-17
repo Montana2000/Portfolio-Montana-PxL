@@ -31,8 +31,8 @@ window.PORTFOLIO_TESTIMONIALS = [
         name: 'Assane Sine',
         role: 'Chargé de la Communication',
         organization: 'Sénégal Numérique',
-        photo: '',
-        photoPos: '50% 16%',
+        photo: './src/assets/images/testimonials/assane-sine.webp',
+        photoPos: '50% 10%',
         message: "Un jeune homme d’une finesse d’esprit remarquable, très intelligent, ambitieux mais humble. Croiser son chemin et le côtoyer depuis maintenant quelques années me permettent d’affirmer en toute objectivité que Fodé est d’une fidélité en amitié sans commune mesure et d’une courtoisie à toute épreuve. Il est correct et digne de confiance. Quand on collabore avec lui, on peut avoir l’esprit tranquille du début à la fin."
     }
 ];
