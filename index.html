@@ -778,6 +778,27 @@
                 </div>
             </section>
 
+            <section id="temoignages" class="testi-sec" style="background:var(--bg2)" hidden aria-label="Témoignages">
+                <div class="wrap">
+                    <div class="testi-head">
+                        <div>
+                            <span class="lbl rv">06 / TÉMOIGNAGES</span>
+                            <h2 class="rv">
+                                La confiance de ceux qui <span class="accent">collaborent.</span>
+                            </h2>
+                        </div>
+                        <div class="testi-nav" id="testi-nav" hidden>
+                            <span class="testi-count" id="testi-count">01 / 01</span>
+                            <button type="button" class="ib" id="testi-prev" aria-label="Témoignage précédent">←</button>
+                            <button type="button" class="ib" id="testi-next" aria-label="Témoignage suivant">→</button>
+                        </div>
+                    </div>
+
+                    <div class="testi-stage" id="testi-stage"></div>
+                    <div class="testi-dock" id="testi-dock" role="tablist" aria-label="Choisir un témoignage" hidden></div>
+                </div>
+            </section>
+
             <section class="cta">
                 <div class="blob b1"></div>
                 <div class="blob b2"></div>
@@ -1046,7 +1067,9 @@
         </div>
 
         <script src="./src/data/projects.js" defer></script>
+        <script src="./src/data/testimonials.js" defer></script>
         <script src="./src/scripts/main.js" defer></script>
+        <script src="./src/scripts/testimonials.js" defer></script>
         <script src="./src/scripts/scroll-constants.js" defer></script>
         <script src="./src/scripts/scroll-reveal.js" defer></script>
         <script src="./src/scripts/fluid-ink.js" defer></script>

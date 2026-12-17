@@ -1355,12 +1355,307 @@ nav.cap a.on {
 }
 
 /* ==========================================================================
+   Témoignages (Section Showcase Éditoriale)
+   ========================================================================== */
+.testi-sec[hidden] {
+    display: none;
+}
+
+.testi-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.testi-head h2 {
+    margin: 0;
+}
+
+.testi-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.testi-nav[hidden] {
+    display: none;
+}
+
+.testi-count {
+    font: 500 13px/1 var(--font-sans);
+    letter-spacing: .08em;
+    color: var(--tx2);
+    margin-right: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.testi-stage {
+    position: relative;
+}
+
+.testi-card {
+    display: grid;
+    grid-template-columns: minmax(250px, 340px) 1fr;
+    gap: 48px;
+    align-items: center;
+    padding: 36px;
+    border-radius: 30px;
+    border: 1px solid var(--line);
+    background: var(--surf);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .14);
+}
+
+.testi-card.testi-enter-next {
+    animation: testiSlideNext .55s cubic-bezier(.22, 1, .36, 1);
+}
+
+.testi-card.testi-enter-prev {
+    animation: testiSlidePrev .55s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes testiSlideNext {
+    from {
+        opacity: 0;
+        transform: translateX(26px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes testiSlidePrev {
+    from {
+        opacity: 0;
+        transform: translateX(-26px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+.testi-portrait {
+    position: relative;
+    aspect-ratio: 4 / 4.6;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg2);
+}
+
+.testi-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+
+.testi-card:hover .testi-portrait img {
+    transform: scale(1.03);
+}
+
+.testi-fallback {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font: 600 44px/1 "Clash Display", var(--font-sans);
+    color: var(--tx2);
+    background: linear-gradient(135deg, var(--bg2), var(--surf));
+}
+
+.testi-ctx {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(12, 12, 14, .74);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, .14);
+    color: #ffffff;
+    font: 500 12px/1 var(--font-sans);
+    letter-spacing: .02em;
+}
+
+.testi-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.testi-quote-mark {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 64px;
+    line-height: .6;
+    color: var(--tx2);
+    opacity: .45;
+    user-select: none;
+}
+
+.testi-quote {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(16.5px, 1.55vw, 20.5px);
+    font-weight: 400;
+    line-height: 1.58;
+    letter-spacing: -.01em;
+    color: var(--tx);
+    max-width: 56ch;
+    white-space: pre-line;
+}
+
+.testi-foot {
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.testi-author {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.testi-author strong {
+    font: 600 17px/1.2 var(--font-sans);
+    color: var(--tx);
+}
+
+.testi-author span {
+    font-size: 14px;
+    color: var(--tx2);
+}
+
+.testi-stars {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--tx);
+    opacity: .85;
+}
+
+.testi-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.testi-dock[hidden] {
+    display: none;
+}
+
+.testi-chip {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px 8px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surf);
+    color: var(--tx2);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .25s ease, transform .25s cubic-bezier(.22, 1, .36, 1), color .25s ease, background .25s ease;
+}
+
+.testi-chip:hover {
+    border-color: var(--tx2);
+    color: var(--tx);
+    transform: translateY(-2px);
+}
+
+.testi-chip.on {
+    border-color: var(--ac);
+    color: var(--tx);
+    background: var(--bg);
+}
+
+.testi-chip-av {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--bg2);
+}
+
+.testi-chip-av img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.testi-chip-av .testi-fallback {
+    font-size: 12px;
+}
+
+.testi-chip-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.15;
+}
+
+.testi-chip-meta strong {
+    font: 500 13.5px/1.15 var(--font-sans);
+    color: inherit;
+    white-space: nowrap;
+}
+
+.testi-chip-meta small {
+    font-size: 12px;
+    color: var(--tx2);
+    white-space: nowrap;
+}
+
+.testi-chip-bar {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--ac);
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: .85;
+}
+
+@keyframes testiProgress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* ==========================================================================
    CTA, Contact & FAQ
    ========================================================================== */
 .cta {
     text-align: center;
     overflow: hidden;
-    background: var(--bg2);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
 .cta h2 {
@@ -2447,6 +2742,46 @@ footer a:hover {
 
     .stats-grid {
         margin-top: 48px;
+    }
+
+    .testi-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .testi-card {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 20px;
+        border-radius: 22px;
+    }
+
+    .testi-portrait {
+        max-width: 260px;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 18px;
+    }
+
+    .testi-quote-mark {
+        font-size: 46px;
+    }
+
+    .testi-quote {
+        font-size: 17px;
+    }
+
+    .testi-dock {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+    }
+
+    .testi-dock::-webkit-scrollbar {
+        display: none;
     }
 
     .stat-item {
