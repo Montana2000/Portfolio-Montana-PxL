@@ -333,12 +333,6 @@ nav.cap a.on {
     color: var(--ac);
 }
 
-.lang-btn {
-    font: 600 11.5px/1 var(--font-sans);
-    letter-spacing: .04em;
-    color: var(--tx);
-}
-
 .head-cta {
     display: inline-flex;
     align-items: center;
