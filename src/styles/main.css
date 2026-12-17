@@ -436,12 +436,16 @@ nav.cap a.on {
    Hero & Canvas WebGL2
    ========================================================================== */
 .hero {
-    min-height: 100vh;
+    min-height: clamp(560px, 76vh, 740px);
     display: flex;
     align-items: center;
     text-align: center;
     overflow: hidden;
-    padding: 140px 0 100px;
+    padding: 136px 0 64px;
+}
+
+#projets {
+    padding-top: 64px;
 }
 
 .blob {
@@ -2548,6 +2552,15 @@ footer a:hover {
 
     section {
         padding: 84px 0;
+    }
+
+    .hero {
+        min-height: auto;
+        padding: 118px 0 48px;
+    }
+
+    #projets {
+        padding-top: 48px;
     }
 
     header,
