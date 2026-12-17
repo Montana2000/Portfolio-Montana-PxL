@@ -44,12 +44,15 @@
         return `
             <article class="testi-card" data-testi-idx="${idx}" style="--ti:${idx}">
                 <span class="testi-card-sheen" aria-hidden="true"></span>
-                <div class="testi-avatar">${avatarHtml}</div>
-                <div class="testi-identity">
-                    <h3>${esc(item.name)}</h3>
-                    ${roleLine ? `<p class="testi-role">${roleLine}</p>` : ''}
+                <div class="testi-left">
+                    <span class="testi-qmark" aria-hidden="true">“</span>
+                    <blockquote class="testi-msg">« ${esc(item.message)} »</blockquote>
+                    <div class="testi-identity">
+                        <h3>${esc(item.name)}</h3>
+                        ${roleLine ? `<p class="testi-role">${roleLine}</p>` : ''}
+                    </div>
                 </div>
-                <blockquote class="testi-msg">${esc(item.message)}</blockquote>
+                <div class="testi-photo">${avatarHtml}</div>
             </article>
         `;
     }).join('');
@@ -85,7 +88,7 @@
 
     const scrollCardIntoView = idx => {
         const card = cards[idx];
-        if (!card || !mobileMq.matches) return;
+        if (!card) return;
         const padLeft = parseFloat(getComputedStyle(grid).paddingLeft) || 0;
         const delta = card.getBoundingClientRect().left - grid.getBoundingClientRect().left - padLeft;
         const targetLeft = Math.max(0, grid.scrollLeft + delta);
@@ -105,9 +108,7 @@
         cycleTimer = setInterval(() => {
             activeIdx = (activeIdx + 1) % cards.length;
             syncHighlight();
-            if (mobileMq.matches) {
-                scrollCardIntoView(activeIdx);
-            }
+            scrollCardIntoView(activeIdx);
         }, CYCLE_MS);
     };
 
