@@ -1393,43 +1393,27 @@ nav.cap a.on {
 
 .testi-coverflow {
     position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 16px;
-    max-width: 1060px;
+    max-width: 960px;
     margin: 0 auto;
 }
 
-.testi-arrow {
-    position: relative;
-    z-index: 6;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--surf);
-    color: var(--tx);
-    font-size: 16px;
-    transition: transform .25s cubic-bezier(.22, 1, .36, 1), border-color .25s ease, background .25s ease, color .25s ease;
-}
-
-.testi-arrow:hover {
-    border-color: var(--ac);
-    background: var(--on);
-    color: var(--onx);
-    transform: scale(1.06);
-}
-
-.testi-arrow[hidden] {
-    display: none;
-}
-
 .testi-deck {
+    --drag-x: 0px;
     position: relative;
     height: 360px;
     width: 100%;
     perspective: 1200px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.testi-deck.is-interactive {
+    cursor: grab;
+}
+
+.testi-deck.is-dragging {
+    cursor: grabbing;
 }
 
 .testi-slide {
@@ -1443,7 +1427,7 @@ nav.cap a.on {
     overflow: hidden;
     border: 1px solid var(--line);
     background: var(--surf);
-    cursor: pointer;
+    cursor: inherit;
     user-select: none;
     -webkit-user-select: none;
     transform-origin: center center;
@@ -1454,6 +1438,10 @@ nav.cap a.on {
         box-shadow .5s ease,
         border-color .4s ease;
     will-change: transform, opacity;
+}
+
+.testi-deck.is-dragging .testi-slide {
+    transition: opacity .2s ease, filter .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 
 .testi-slide img {
@@ -1471,8 +1459,7 @@ nav.cap a.on {
     filter: brightness(1);
     border-color: rgba(255, 255, 255, .24);
     box-shadow: 0 28px 64px rgba(0, 0, 0, .42);
-    transform: translate(-50%, -50%) scale(1);
-    cursor: default;
+    transform: translate(calc(-50% + var(--drag-x)), -50%) scale(1);
 }
 
 :root[data-theme="light"] .testi-slide.is-active {
@@ -1485,7 +1472,7 @@ nav.cap a.on {
     opacity: .84;
     filter: brightness(.72);
     box-shadow: 0 18px 40px rgba(0, 0, 0, .26);
-    transform: translate(calc(-50% - 178px), -50%) scale(.84);
+    transform: translate(calc(-50% - 178px + (var(--drag-x) * .72)), -50%) scale(.84);
 }
 
 .testi-slide[data-offset="1"] {
@@ -1493,7 +1480,7 @@ nav.cap a.on {
     opacity: .84;
     filter: brightness(.72);
     box-shadow: 0 18px 40px rgba(0, 0, 0, .26);
-    transform: translate(calc(-50% + 178px), -50%) scale(.84);
+    transform: translate(calc(-50% + 178px + (var(--drag-x) * .72)), -50%) scale(.84);
 }
 
 .testi-slide[data-offset="-1"]:hover,
@@ -1506,14 +1493,14 @@ nav.cap a.on {
     z-index: 2;
     opacity: .46;
     filter: brightness(.55);
-    transform: translate(calc(-50% - 318px), -50%) scale(.68);
+    transform: translate(calc(-50% - 318px + (var(--drag-x) * .48)), -50%) scale(.68);
 }
 
 .testi-slide[data-offset="2"] {
     z-index: 2;
     opacity: .46;
     filter: brightness(.55);
-    transform: translate(calc(-50% + 318px), -50%) scale(.68);
+    transform: translate(calc(-50% + 318px + (var(--drag-x) * .48)), -50%) scale(.68);
 }
 
 .testi-slide.is-hidden {
@@ -2723,32 +2710,6 @@ footer a:hover {
         margin-bottom: 24px;
     }
 
-    .testi-coverflow {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    .testi-arrow {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
-    }
-
-    .testi-arrow.prev {
-        left: 0;
-    }
-
-    .testi-arrow.next {
-        right: 0;
-    }
-
-    .testi-arrow:hover {
-        transform: translateY(-50%) scale(1.06);
-    }
-
     .testi-deck {
         height: 268px;
     }
@@ -2760,11 +2721,11 @@ footer a:hover {
     }
 
     .testi-slide[data-offset="-1"] {
-        transform: translate(calc(-50% - 102px), -50%) scale(.82);
+        transform: translate(calc(-50% - 102px + (var(--drag-x) * .72)), -50%) scale(.82);
     }
 
     .testi-slide[data-offset="1"] {
-        transform: translate(calc(-50% + 102px), -50%) scale(.82);
+        transform: translate(calc(-50% + 102px + (var(--drag-x) * .72)), -50%) scale(.82);
     }
 
     .testi-slide[data-offset="-2"],

@@ -31,18 +31,16 @@
         .map(w => w[0]?.toUpperCase() || '')
         .join('');
 
-    const coverflow = document.getElementById('testi-coverflow');
     const deck = document.getElementById('testi-deck');
     const copyEl = document.getElementById('testi-copy');
     const dotsEl = document.getElementById('testi-dots');
-    const prevBtn = document.getElementById('testi-prev');
-    const nextBtn = document.getElementById('testi-next');
 
     if (!deck || !copyEl) return;
 
     let current = 0;
     let autoplayTimer = 0;
     let isPaused = false;
+    let suppressNextClick = false;
     const AUTOPLAY_MS = 6500;
 
     // Création des cartes portraits pures (aucun texte ni badge sur la photo)
@@ -131,8 +129,15 @@
     };
 
     if (items.length > 1) {
+        deck.classList.add('is-interactive');
+
         slides.forEach(slide => {
-            slide.addEventListener('click', () => {
+            slide.addEventListener('click', e => {
+                if (suppressNextClick) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
                 const idx = Number(slide.dataset.slideIdx);
                 if (idx !== current) {
                     goTo(idx);
@@ -155,21 +160,101 @@
             });
         }
 
-        if (prevBtn) {
-            prevBtn.hidden = false;
-            prevBtn.addEventListener('click', () => {
+        // Balayage fluide au curseur (glisser-déposer souris + tactile)
+        let pointerActive = false;
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let dragStarted = false;
+
+        const finishDrag = dx => {
+            deck.classList.remove('is-dragging');
+            deck.style.setProperty('--drag-x', '0px');
+            if (dragStarted && Math.abs(dx) >= 36) {
+                goTo(dx < 0 ? current + 1 : current - 1);
+                resetAutoplay();
+            }
+            if (dragStarted) {
+                suppressNextClick = true;
+                setTimeout(() => {
+                    suppressNextClick = false;
+                }, 60);
+            }
+            pointerActive = false;
+            pointerId = null;
+            dragStarted = false;
+        };
+
+        deck.addEventListener('pointerdown', e => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            pointerActive = true;
+            pointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            lastX = e.clientX;
+            dragStarted = false;
+        });
+
+        deck.addEventListener('pointermove', e => {
+            if (!pointerActive || e.pointerId !== pointerId) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            lastX = e.clientX;
+
+            if (!dragStarted) {
+                if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10 && e.pointerType !== 'mouse') {
+                    pointerActive = false;
+                    return;
+                }
+                if (Math.abs(dx) > 6) {
+                    dragStarted = true;
+                    deck.classList.add('is-dragging');
+                    try { deck.setPointerCapture(pointerId); } catch {}
+                } else {
+                    return;
+                }
+            }
+
+            // Résistance douce pour un ressenti fluide
+            const clamped = Math.max(-165, Math.min(165, dx * 0.78));
+            deck.style.setProperty('--drag-x', `${clamped.toFixed(1)}px`);
+        });
+
+        const onPointerEnd = e => {
+            if (!pointerActive || e.pointerId !== pointerId) return;
+            const dx = (Number.isFinite(e.clientX) ? e.clientX : lastX) - startX;
+            if (dragStarted) {
+                try { deck.releasePointerCapture(pointerId); } catch {}
+            }
+            finishDrag(dx);
+        };
+
+        deck.addEventListener('pointerup', onPointerEnd);
+        deck.addEventListener('pointercancel', () => finishDrag(0));
+
+        // Balayage horizontal au trackpad / molette horizontale
+        let wheelCooldown = 0;
+        deck.addEventListener('wheel', e => {
+            if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 24) return;
+            e.preventDefault();
+            const now = Date.now();
+            if (now - wheelCooldown < 480) return;
+            wheelCooldown = now;
+            goTo(e.deltaX > 0 ? current + 1 : current - 1);
+            resetAutoplay();
+        }, { passive: false });
+
+        // Navigation clavier gauche / droite dans la section
+        sec.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') {
                 goTo(current - 1);
                 resetAutoplay();
-            });
-        }
-
-        if (nextBtn) {
-            nextBtn.hidden = false;
-            nextBtn.addEventListener('click', () => {
+            } else if (e.key === 'ArrowRight') {
                 goTo(current + 1);
                 resetAutoplay();
-            });
-        }
+            }
+        });
 
         sec.addEventListener('mouseenter', () => {
             isPaused = true;
@@ -183,24 +268,7 @@
             isPaused = false;
             resetAutoplay();
         });
-
-        // Navigation clavier & swipe tactile fluide
-        let touchStartX = 0;
-        if (coverflow) {
-            coverflow.addEventListener('touchstart', e => {
-                touchStartX = e.changedTouches?.[0]?.clientX || 0;
-            }, { passive: true });
-            coverflow.addEventListener('touchend', e => {
-                const dx = (e.changedTouches?.[0]?.clientX || 0) - touchStartX;
-                if (Math.abs(dx) > 42) {
-                    goTo(dx < 0 ? current + 1 : current - 1);
-                    resetAutoplay();
-                }
-            }, { passive: true });
-        }
     } else {
-        if (prevBtn) prevBtn.hidden = true;
-        if (nextBtn) nextBtn.hidden = true;
         if (dotsEl) dotsEl.hidden = true;
     }
 
