@@ -624,8 +624,7 @@
     font-weight: 500;
     color: var(--color-text);
     font-variant-numeric: tabular-nums;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: none;
 }
 
 /* --------------------------------------------------------------------------
