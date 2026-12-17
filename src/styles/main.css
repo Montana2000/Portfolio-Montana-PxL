@@ -1328,10 +1328,10 @@ nav.cap a.on {
 }
 
 .stat-val {
+    position: relative;
     display: inline-flex;
     align-items: flex-start;
     justify-content: center;
-    gap: 2px;
     font-family: var(--font-sans);
     font-weight: 500;
     font-size: clamp(3rem, 5.5vw, 4.75rem);
@@ -1342,11 +1342,13 @@ nav.cap a.on {
 }
 
 .stat-val sup {
+    position: absolute;
+    right: 100%;
+    margin-right: 2px;
     font-size: 0.56em;
     font-weight: 500;
     line-height: 1;
     top: 0.12em;
-    position: relative;
 }
 
 .stat-lbl {
@@ -1542,12 +1544,12 @@ nav.cap a.on {
     position: relative;
     z-index: 1;
     margin: 0;
-    font-family: "PP Editorial New", var(--font-serif);
-    font-size: clamp(17.5px, 1.4vw, 20px);
-    font-weight: 200;
-    font-style: italic;
-    line-height: 1.5;
-    letter-spacing: .005em;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.66;
+    letter-spacing: 0;
     color: var(--tx2);
     max-width: none;
 }
