@@ -247,10 +247,6 @@
     const nextProject = projects.length > 1 ? projects[(idx + 1) % projects.length] : null;
 
     container.innerHTML = `
-        <div class="proj-back-bar">
-            <a href="${esc(returnTarget.href)}" class="proj-back-btn" id="btn-back-exact">${esc(returnTarget.label)}</a>
-        </div>
-
         <div class="proj-top-pills">
             <a href="./#apropos" class="top-pill">
                 <img src="${esc(portraitUrl)}" alt="Fodé Dabo">
@@ -366,9 +362,8 @@
     `;
 
     // ------------------------------------------------------------------------
-    // Boutons retour vers la page exacte d'origine
+    // Bouton retour vers la page exacte d'origine
     // ------------------------------------------------------------------------
-    bindBackTrigger(document.getElementById('btn-back-exact'));
     bindBackTrigger(document.getElementById('btn-back-folder'));
     hydrateDeckImages(container);
 
