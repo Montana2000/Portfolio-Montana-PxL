@@ -3,6 +3,7 @@
         'Branding',
         'Direction artistique',
         'UI/UX',
+        'Site Web',
         'Communication',
         'Motion'
     ];
