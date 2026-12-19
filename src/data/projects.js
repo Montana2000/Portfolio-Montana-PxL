@@ -2204,6 +2204,13 @@ window.PORTFOLIO_PROJECTS = [
                 "name": "1793807012771.jpg",
                 "caption": "",
                 "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/1791842546532-mxuhgo1a-74ed.webp",
+                "type": "image",
+                "name": "1791842546532.jpg",
+                "caption": "",
+                "layout": "auto"
             }
         ],
         "showOnHome": true,
