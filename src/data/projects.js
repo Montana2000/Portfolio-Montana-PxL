@@ -2183,6 +2183,27 @@ window.PORTFOLIO_PROJECTS = [
                 "name": "1795531589112.jpg",
                 "caption": "",
                 "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/1793807014084-mxuhcjv4-ea55.webp",
+                "type": "image",
+                "name": "1793807014084.jpg",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/1793807011712-mxuhdq68-a2bc.webp",
+                "type": "image",
+                "name": "1793807011712.jpg",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/1793807012771-mxuhe9uz-6a78.webp",
+                "type": "image",
+                "name": "1793807012771.jpg",
+                "caption": "",
+                "layout": "auto"
             }
         ],
         "showOnHome": true,
