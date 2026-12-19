@@ -1929,6 +1929,13 @@ window.PORTFOLIO_PROJECTS = [
                 "name": "JACKSON ELEMENTS.png",
                 "caption": "",
                 "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/1788271021586-mxuh97m5-66d1.webp",
+                "type": "image",
+                "name": "1788271021586.jpg",
+                "caption": "",
+                "layout": "auto"
             }
         ],
         "showOnHome": true,
