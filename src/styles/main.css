@@ -2720,6 +2720,10 @@ footer a:hover {
         gap: 48px;
     }
 
+    .contact > div:nth-child(2) {
+        display: none;
+    }
+
     .exp,
     .steps {
         display: flex;
