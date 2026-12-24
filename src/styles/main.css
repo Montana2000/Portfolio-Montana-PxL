@@ -2721,13 +2721,54 @@ footer a:hover {
     }
 
     .exp,
-    .steps,
-    .stats-grid {
-        grid-template-columns: 1fr;
+    .steps {
+        display: flex;
+        gap: 14px;
+        margin: 36px -16px 0;
+        padding: 4px 16px 14px;
+        border: 0;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 16px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+        overscroll-behavior-x: contain;
+    }
+
+    .exp::-webkit-scrollbar,
+    .steps::-webkit-scrollbar {
+        display: none;
+    }
+
+    .exp article {
+        flex: 0 0 82%;
+        max-width: 320px;
+        scroll-snap-align: start;
+        padding: 28px 22px 30px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--surf);
+    }
+
+    .exp h3 {
+        margin: 32px 0 10px;
+        font-size: 22px;
+    }
+
+    .steps > div {
+        flex: 0 0 78%;
+        max-width: 300px;
+        scroll-snap-align: start;
+        padding: 26px 20px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--bg);
     }
 
     .stats-grid {
-        margin-top: 48px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 40px;
     }
 
     .testi-head {
@@ -2794,12 +2835,22 @@ footer a:hover {
     }
 
     .stat-item {
-        padding: 24px 12px;
+        padding: 14px 6px;
     }
 
     .stat-item + .stat-item {
-        border-left: 0;
-        border-top: 1px solid var(--line);
+        border-left: 1px solid var(--line);
+        border-top: 0;
+    }
+
+    .stat-val {
+        font-size: clamp(1.9rem, 7vw, 2.5rem);
+    }
+
+    .stat-lbl {
+        font-size: 0.78rem;
+        margin-top: 8px;
+        line-height: 1.3;
     }
 
     .fg {
