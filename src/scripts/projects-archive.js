@@ -212,9 +212,7 @@
                 : `<img class="fade-img" src="${esc(thumbSrc)}"${fbAttr} alt="${esc(p.title)}" ${eagerAttr} decoding="async" style="${mediaStyle}">`)
             : `<div style="background:${esc(p.gradient || 'linear-gradient(135deg,#1d2a6b,#4a1f6e)')}"></div>`;
 
-        const photoCount = (p.cover ? 1 : 0) + (Array.isArray(p.gallery) ? p.gallery.filter(g => g?.url && g.url !== p.cover).length : 0);
-        const badgeText = p.badge || (photoCount > 1 ? `${photoCount} visuels` : '');
-        const badgeHtml = badgeText ? `<span>${esc(badgeText)}</span>` : '';
+        const badgeHtml = '';
         const metaLine = [p.subtitle, p.year, p.tagsLabel].filter(Boolean).map(esc).join(' · ');
         const hasDetails = Boolean(
             p.cover
