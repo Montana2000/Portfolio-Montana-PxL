@@ -247,17 +247,6 @@
     const nextProject = projects.length > 1 ? projects[(idx + 1) % projects.length] : null;
 
     container.innerHTML = `
-        <div class="proj-top-pills">
-            <a href="./#apropos" class="top-pill">
-                <img src="${esc(portraitUrl)}" alt="Fodé Dabo">
-                <span>Fodé Dabo · Référent Digital</span>
-            </a>
-            <div class="top-pill top-pill-right">
-                <span class="top-pill-dot" aria-hidden="true"></span>
-                <span>${esc([project.category, project.year].filter(Boolean).join(' · '))}</span>
-            </div>
-        </div>
-
         <section class="folder-stage" aria-label="Dossier interactif du projet">
             <div class="folder-hint" id="folder-hint">
                 <i aria-hidden="true"></i>
