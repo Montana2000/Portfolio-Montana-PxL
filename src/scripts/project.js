@@ -283,7 +283,6 @@
 
             <div class="folder-controls">
                 <button type="button" class="btn w" id="btn-toggle-folder">Ouvrir le dossier</button>
-                <a class="btn" id="btn-back-folder" href="${esc(returnTarget.href)}">${esc(returnTarget.label)}</a>
             </div>
         </section>
 
@@ -349,10 +348,6 @@
         ` : ''}
     `;
 
-    // ------------------------------------------------------------------------
-    // Bouton retour vers la page exacte d'origine
-    // ------------------------------------------------------------------------
-    bindBackTrigger(document.getElementById('btn-back-folder'));
     hydrateDeckImages(container);
 
     // Précharger immédiatement toutes les vignettes du projet avant même le clic sur le dossier
