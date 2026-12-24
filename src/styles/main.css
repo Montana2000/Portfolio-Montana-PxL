@@ -1668,8 +1668,8 @@ nav.cap a.on {
 
 .contact {
     display: grid;
-    grid-template-columns: 7fr 5fr;
-    gap: 80px;
+    grid-template-columns: 1fr;
+    max-width: 820px;
 }
 
 form {
