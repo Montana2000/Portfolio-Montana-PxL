@@ -296,7 +296,6 @@
                     <article class="deal-card" style="--i:${i}">
                         <button type="button" class="deal-frame" data-open-lb="${i}" aria-label="Voir la photo ${i + 1} en entier">
                             ${renderCardMedia(c, Boolean(c.isCover))}
-                            <span class="deal-badge">${String(i + 1).padStart(2, '0')}</span>
                             <span class="deal-zoom-pill">Voir en entier ↗</span>
                         </button>
                         ${c.caption ? `<p class="deal-caption">${esc(c.caption)}</p>` : ''}
