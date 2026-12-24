@@ -203,19 +203,13 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    transition: .4s;
 }
 
 header.s {
     background: var(--pill);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    margin: 10px 24px;
-    left: 0;
-    right: 0;
-    border-radius: 32px;
-    padding: 12px 32px;
-    border: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
 .mono {
@@ -2555,11 +2549,6 @@ footer a:hover {
 @media (max-width: 1180px) and (min-width: 901px) {
     header {
         padding: 18px 28px;
-    }
-
-    header.s {
-        margin: 10px 16px;
-        padding: 10px 22px;
     }
 
     nav.cap a {
