@@ -269,7 +269,6 @@
                     <div class="folder-flap-content">
                         <div>
                             <h2 class="folder-title">${esc(project.title)}</h2>
-                            <div class="folder-sub">${esc(project.subtitle || project.category)}</div>
                         </div>
                         <div class="folder-foot">
                             <div class="folder-year-wrap">
