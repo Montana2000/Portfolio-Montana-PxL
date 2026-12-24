@@ -24,7 +24,7 @@ window.PORTFOLIO_TESTIMONIALS = [
         organization: 'IIBS',
         photo: './src/assets/images/testimonials/taylor-sylva.webp',
         photoPos: '50% 6%',
-        message: "À Sonatel Academy, nous avons collaboré sur plusieurs projets de groupe. J’ai particulièrement apprécié son esprit d’équipe, sa prise d’initiatives et sa disponibilité pour accompagner les autres. Une personne humaine, persévérante et ouverte d’esprit."
+        message: "J’ai eu le plaisir d’évoluer à ses côtés à la Sonatel Academy, où j’ai découvert une personne aussi compétente que passionnée. Curieux, créatif et toujours avide d’apprendre, il sait relever les défis et donner une véritable âme à son travail.\n\nAu-delà de ses compétences techniques, c’est une personne accessible, ouverte d’esprit et dotée d’excellentes qualités humaines. Plus qu’un ancien camarade de promotion, je le considère aujourd’hui comme un frère et un véritable binôme."
     },
     {
         id: 'adji-anta-dabo',

@@ -190,7 +190,23 @@
     }
 
     if (items.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        rafId = requestAnimationFrame(tick);
+        grid.scrollLeft = 0;
+        syncDots(0);
+
+        if ('IntersectionObserver' in window) {
+            const startObserver = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !rafId) {
+                        lastTs = 0;
+                        rafId = requestAnimationFrame(tick);
+                        startObserver.disconnect();
+                    }
+                });
+            }, { threshold: 0.18 });
+            startObserver.observe(sec);
+        } else {
+            rafId = requestAnimationFrame(tick);
+        }
     }
 
     if (window.ScrollReveal && typeof window.ScrollReveal.refresh === 'function') {
