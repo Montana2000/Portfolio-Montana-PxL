@@ -198,31 +198,115 @@
             .replace(/'/g, '&#39;');
     }
 
+    let deckTimer = null;
+    let activeDeckFilter = 'all';
+    let deckCenterIdx = 0;
+
     function renderMosaic(filter = 'all') {
         if (!mosaicEl) return;
+        activeDeckFilter = filter;
         const items = PARCOURS_MEDIA
             .map((m, idx) => ({ ...m, idx }))
             .filter(m => filter === 'all' || m.type === filter);
 
-        mosaicEl.innerHTML = items.map(item => `
-            <figure class="media-card${item.type === 'video' ? ' is-video' : ''}" data-lb-idx="${item.idx}">
-                ${item.type === 'video'
-                    ? `<video src="${esc(item.src)}" muted loop playsinline preload="metadata"></video>
-                       <button type="button" class="vid-play-pill" aria-label="Lire la vidéo en plein écran">▶ Vidéo</button>`
-                    : `<img src="${esc(item.src)}" alt="${esc(item.caption)}" loading="lazy" decoding="async">`}
-                <figcaption>${esc(item.caption)}</figcaption>
-            </figure>
-        `).join('');
+        if (!items.length) {
+            mosaicEl.innerHTML = '';
+            return;
+        }
+
+        if (deckCenterIdx >= items.length) deckCenterIdx = 0;
+
+        const total = items.length;
+        const leftItem = items[(deckCenterIdx - 1 + total) % total];
+        const centerItem = items[deckCenterIdx];
+        const rightItem = items[(deckCenterIdx + 1) % total];
+        const visible = [
+            { item: leftItem, pos: 'pos-left' },
+            { item: centerItem, pos: 'pos-center' },
+            { item: rightItem, pos: 'pos-right' }
+        ];
+
+        const renderCard = ({ item, pos }) => `
+            <div class="folder-card ${pos}" data-lb-idx="${item.idx}" role="button" tabindex="0" aria-label="${esc(item.caption)}">
+                <div class="folder-card-media">
+                    ${item.type === 'video'
+                        ? `<video src="${esc(item.src)}" muted loop autoplay playsinline preload="metadata"></video>`
+                        : `<img src="${esc(item.src)}" alt="${esc(item.caption)}" loading="eager" decoding="async">`}
+                </div>
+            </div>
+        `;
+
+        const splitCaption = (cap) => {
+            const parts = String(cap || '').split('—');
+            return {
+                title: (parts[0] || cap || '').trim(),
+                sub: (parts[1] || '').trim()
+            };
+        };
+
+        const listHtml = [leftItem, centerItem, rightItem].map((it) => {
+            const { title, sub } = splitCaption(it.caption);
+            return `
+                <div class="folder-list-item">
+                    <strong>${esc(title)}</strong>
+                    ${sub ? `<span>${esc(sub)}</span>` : ''}
+                </div>
+            `;
+        }).join('');
+
+        mosaicEl.innerHTML = `
+            <div class="folder-wrap" id="folder-wrap">
+                <div class="folder-back" aria-hidden="true"></div>
+                <div class="folder-cards">
+                    ${visible.map(renderCard).join('')}
+                </div>
+                <div class="folder-front" aria-hidden="true">
+                    <div class="folder-list">${listHtml}</div>
+                    <div class="folder-badge">${deckCenterIdx + 1}/${total}</div>
+                </div>
+            </div>
+            <div class="folder-controls">
+                <button type="button" class="folder-btn" id="folder-prev" aria-label="Élément précédent">←</button>
+                <button type="button" class="folder-btn" id="folder-next" aria-label="Élément suivant">→</button>
+            </div>
+        `;
 
         bindAutoPlayVideos(mosaicEl);
         bindLightboxTriggers(mosaicEl);
 
-        if (window.ScrollReveal) {
-            window.ScrollReveal.FadeUp(mosaicEl.querySelectorAll('.media-card'), {
-                className: 'sr-fade-up',
-                stagger: 80,
-                trigger: mosaicEl
-            });
+        const prevBtn = document.getElementById('folder-prev');
+        const nextBtn = document.getElementById('folder-next');
+        const wrapEl = document.getElementById('folder-wrap');
+
+        const stepDeck = (delta) => {
+            deckCenterIdx = (deckCenterIdx + delta + total) % total;
+            renderMosaic(activeDeckFilter);
+        };
+
+        if (prevBtn) prevBtn.addEventListener('click', () => stepDeck(-1));
+        if (nextBtn) nextBtn.addEventListener('click', () => stepDeck(1));
+
+        if (deckTimer) clearInterval(deckTimer);
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!prefersReduced && total > 1) {
+            deckTimer = setInterval(() => stepDeck(1), 3500);
+            if (wrapEl) {
+                wrapEl.addEventListener('mouseenter', () => {
+                    if (deckTimer) { clearInterval(deckTimer); deckTimer = null; }
+                });
+                wrapEl.addEventListener('mouseleave', () => {
+                    if (!deckTimer) deckTimer = setInterval(() => stepDeck(1), 3500);
+                });
+                let touchStartX = 0;
+                wrapEl.addEventListener('touchstart', (e) => {
+                    if (e.touches[0]) touchStartX = e.touches[0].clientX;
+                }, { passive: true });
+                wrapEl.addEventListener('touchend', (e) => {
+                    if (!e.changedTouches[0]) return;
+                    const dx = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(dx) > 40) stepDeck(dx < 0 ? 1 : -1);
+                }, { passive: true });
+            }
         }
     }
 
