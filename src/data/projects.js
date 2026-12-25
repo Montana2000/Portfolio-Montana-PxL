@@ -1685,9 +1685,37 @@ window.PORTFOLIO_PROJECTS = [
                 "layout": "auto"
             },
             {
+                "url": "./src/assets/uploads/post-pz-my3n53st-7acd.webp",
+                "type": "image",
+                "name": "Post pz.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/post-samedi_-my3n53eq-8cde.webp",
+                "type": "image",
+                "name": "Post Samedi_.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/instagram_post_-_11-my3n52su-793d.webp",
+                "type": "image",
+                "name": "Instagram_post_-_11.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
                 "url": "./src/assets/uploads/mega-friday-4-mxal5wuy-aaa5.webp",
                 "type": "image",
                 "name": "MEGA FRIDAY (4).png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/2---dec-my3n54fm-5c86.webp",
+                "type": "image",
+                "name": "2 - Dec.png",
                 "caption": "",
                 "layout": "auto"
             },
