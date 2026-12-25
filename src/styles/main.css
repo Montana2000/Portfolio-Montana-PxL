@@ -871,7 +871,9 @@ nav.cap a.on {
 
 .id-card {
     position: relative;
-    width: 100%;
+    width: 90%;
+    max-width: 340px;
+    margin: 0 auto;
     border-radius: 26px;
     padding: 36px 22px 20px;
     background: linear-gradient(160deg, #F6F4EE 0%, #EAE5DB 100%);
