@@ -3007,15 +3007,16 @@ footer a:hover {
     position: relative;
     width: 100%;
     overflow: hidden;
-    padding: 48px 0 36px;
-    perspective: 1100px;
+    padding: 52px 0 44px;
+    perspective: 1200px;
     perspective-origin: 50% 50%;
+    background: radial-gradient(ellipse 55% 65% at 50% 50%, rgba(255, 255, 255, 0.06) 0%, transparent 72%);
 }
 
 .curved-stage {
     position: relative;
     width: 100%;
-    height: clamp(230px, 36vw, 360px);
+    height: clamp(250px, 38vw, 390px);
     transform-style: preserve-3d;
     display: flex;
     align-items: center;
@@ -3026,14 +3027,15 @@ footer a:hover {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: clamp(135px, 19vw, 220px);
-    aspect-ratio: 3 / 4;
-    margin-left: calc(clamp(135px, 19vw, 220px) / -2);
-    margin-top: calc(clamp(135px, 19vw, 220px) * 4 / 3 / -2);
-    border-radius: 16px;
+    width: clamp(165px, 23vw, 270px);
+    aspect-ratio: 4 / 5;
+    margin-left: calc(clamp(165px, 23vw, 270px) / -2);
+    margin-top: calc(clamp(165px, 23vw, 270px) * 5 / 4 / -2);
+    border-radius: 18px;
     overflow: hidden;
     background: #141416;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.52);
     cursor: pointer;
     will-change: transform, opacity;
     backface-visibility: hidden;

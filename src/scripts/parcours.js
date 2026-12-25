@@ -260,28 +260,30 @@
             }
 
             const isMobile = window.innerWidth <= 768;
-            const radius = isMobile ? 380 : 620;
+            const radius = isMobile ? 340 : 560;
 
             for (let i = 0; i < total; i++) {
                 let a = ((i * stepDeg + angleOffset) % 360 + 360) % 360;
                 if (a > 180) a -= 360;
 
                 const absA = Math.abs(a);
-                if (absA > 82) {
+                if (absA > 84) {
                     cards[i].style.opacity = '0';
                     cards[i].style.pointerEvents = 'none';
                     continue;
                 }
 
                 const rad = (a * Math.PI) / 180;
+                const cos = Math.cos(rad);
                 const x = Math.sin(rad) * radius;
-                const z = (Math.cos(rad) - 1) * (radius * 0.48);
-                const rotY = -a * 0.55;
-                const scale = 0.78 + (1 - Math.cos(rad)) * 0.55;
+                const z = (cos - 1) * (radius * 0.72);
+                const rotY = a * 0.72;
+                const scale = 0.84 + cos * 0.20;
+                const opacity = Math.max(0.25, Math.min(1, cos * 1.15));
 
-                cards[i].style.opacity = '1';
+                cards[i].style.opacity = opacity.toFixed(3);
                 cards[i].style.pointerEvents = 'auto';
-                cards[i].style.zIndex = String(Math.round(absA * 10));
+                cards[i].style.zIndex = String(Math.round(cos * 1000));
                 cards[i].style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
             }
 
