@@ -1777,7 +1777,7 @@ window.PORTFOLIO_PROJECTS = [
         "year": "2025",
         "gradient": "linear-gradient(135deg,#1d2a6b,#4a1f6e 60%,#b9722c)",
         "wide": true,
-        "badge": "r",
+        "badge": "",
         "tagsLabel": "",
         "description": "J'ai conçu une série de visuels promotionnels pour accompagner les soirées de la boîte de nuit WAKANDA. L'objectif était de capter l'énergie nocturne, l'ambiance festive et l'identité forte du lieu à travers des créations percutantes, modernes et pensées pour marquer les esprits sur les réseaux sociaux.",
         "cover": "./src/assets/uploads/game-mxakr419-65ca.webp",
