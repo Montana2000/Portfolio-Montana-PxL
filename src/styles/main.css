@@ -2999,3 +2999,68 @@ footer a:hover {
         padding-right: 0;
     }
 }
+
+/* ==========================================================================
+   Médiathèque du Parcours — Carrousel en éventail
+   ========================================================================== */
+.fan-carousel {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(180deg, #E6E8EB 0%, #CBCDD1 100%);
+    padding: 56px 0 36px;
+    margin-top: 32px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    cursor: grab;
+}
+
+.fan-carousel.is-dragging {
+    cursor: grabbing;
+}
+
+.fan-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(290px, 48vw, 480px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.fan-card {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    width: clamp(110px, 22vw, 220px);
+    aspect-ratio: 9 / 18;
+    margin-left: calc(clamp(110px, 22vw, 220px) / -2);
+    transform-origin: 50% calc(100% + 5 * clamp(110px, 22vw, 220px));
+    will-change: transform, filter;
+}
+
+.fan-card-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #1a1b1e;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.18), 0 8px 18px rgba(0, 0, 0, 0.10);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    cursor: pointer;
+}
+
+.fan-card:hover .fan-card-inner {
+    transform: translateY(-16px) scale(1.04);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.24), 0 12px 24px rgba(0, 0, 0, 0.14);
+}
+
+.fan-card-inner img,
+.fan-card-inner video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+}
