@@ -423,7 +423,7 @@
                 </div>
             </section>
 
-            <!-- Médiathèque complète cliquable en éventail -->
+            <!-- Médiathèque complète cliquable -->
             <section class="mediatheque" id="mediatheque">
                 <div class="wrap">
                     <div class="story-head">
@@ -431,9 +431,14 @@
                         <h2>
                             En images et <span class="accent">en mouvement.</span>
                         </h2>
+                        <div class="media-filters" role="group" aria-label="Filtrer la médiathèque">
+                            <button type="button" class="on" data-mf="all">Tout voir (12)</button>
+                            <button type="button" data-mf="image">Photos (10)</button>
+                            <button type="button" data-mf="video">Vidéos (2)</button>
+                        </div>
                     </div>
+                    <div class="media-mosaic" id="media-mosaic"></div>
                 </div>
-                <div class="fan-carousel" id="fan-carousel" aria-label="Médiathèque du parcours"></div>
             </section>
 
             <!-- CTA finale -->
@@ -559,7 +564,6 @@
             </div>
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
         <script src="./src/scripts/scroll-constants.js" defer></script>
         <script src="./src/scripts/scroll-reveal.js" defer></script>
         <script src="./src/scripts/parcours.js" defer></script>

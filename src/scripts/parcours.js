@@ -177,9 +177,10 @@
     bindAutoPlayVideos(document);
 
     // ------------------------------------------------------------------------
-    // Médiathèque en éventail (GSAP) & visionneuse plein écran (photos + vidéos)
+    // Médiathèque filtrable & visionneuse plein écran (photos + vidéos)
     // ------------------------------------------------------------------------
-    const fanEl = document.getElementById('fan-carousel');
+    const mosaicEl = document.getElementById('media-mosaic');
+    const filterBtns = Array.from(document.querySelectorAll('.media-filters button'));
     const lb = document.getElementById('parcours-lb');
     const lbStage = document.getElementById('p-lb-stage');
     const lbClose = document.getElementById('p-lb-close');
@@ -197,220 +198,33 @@
             .replace(/'/g, '&#39;');
     }
 
-    function initFanCarousel() {
-        if (!fanEl || !Array.isArray(PARCOURS_MEDIA) || PARCOURS_MEDIA.length === 0) return;
+    function renderMosaic(filter = 'all') {
+        if (!mosaicEl) return;
+        const items = PARCOURS_MEDIA
+            .map((m, idx) => ({ ...m, idx }))
+            .filter(m => filter === 'all' || m.type === filter);
 
-        const STEP_DEG = 14;
-        const VISIBLE_LIMIT = 70;
-        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        mosaicEl.innerHTML = items.map(item => `
+            <figure class="media-card${item.type === 'video' ? ' is-video' : ''}" data-lb-idx="${item.idx}">
+                ${item.type === 'video'
+                    ? `<video src="${esc(item.src)}" muted loop playsinline preload="metadata"></video>
+                       <button type="button" class="vid-play-pill" aria-label="Lire la vidéo en plein écran">▶ Vidéo</button>`
+                    : `<img src="${esc(item.src)}" alt="${esc(item.caption)}" loading="lazy" decoding="async">`}
+                <figcaption>${esc(item.caption)}</figcaption>
+            </figure>
+        `).join('');
 
-        // Tri par nom de fichier et détection du type par extension
-        const sorted = [...PARCOURS_MEDIA]
-            .map((m, origIdx) => {
-                const fileName = String(m.src || '').split('/').pop().toLowerCase();
-                const isVid = /\.(mp4|webm|mov)$/i.test(fileName);
-                return { ...m, origIdx, fileName, type: isVid ? 'video' : 'image' };
-            })
-            .sort((a, b) => a.fileName.localeCompare(b.fileName, 'fr', { numeric: true }));
+        bindAutoPlayVideos(mosaicEl);
+        bindLightboxTriggers(mosaicEl);
 
-        // Répéter la liste si moins de 12 éléments
-        const items = [];
-        while (items.length < 12) {
-            for (let i = 0; i < sorted.length; i++) {
-                items.push(sorted[i]);
-            }
-        }
-
-        const totalSpan = items.length * STEP_DEG;
-        const stage = document.createElement('div');
-        stage.className = 'fan-stage';
-        fanEl.innerHTML = '';
-        fanEl.appendChild(stage);
-
-        const state = { rotation: 0, blur: 0 };
-        const mounted = new Map(); // slotIndex -> { el, video }
-        let isHovered = false;
-        let isDragging = false;
-        let dragStartX = 0;
-        let dragStartRot = 0;
-        let dragMoved = false;
-        let autoTl = null;
-
-        function wrapAngle(deg) {
-            let a = ((deg % totalSpan) + totalSpan) % totalSpan;
-            if (a > totalSpan / 2) a -= totalSpan;
-            return a;
-        }
-
-        function createCardElement(item) {
-            const card = document.createElement('div');
-            card.className = 'fan-card';
-            const inner = document.createElement('div');
-            inner.className = 'fan-card-inner';
-            inner.setAttribute('role', 'button');
-            inner.setAttribute('tabindex', '0');
-            inner.setAttribute('aria-label', item.caption || 'Voir le média');
-
-            let videoEl = null;
-            if (item.type === 'video') {
-                videoEl = document.createElement('video');
-                videoEl.src = item.src;
-                videoEl.muted = true;
-                videoEl.loop = true;
-                videoEl.playsInline = true;
-                videoEl.preload = 'metadata';
-                if (!prefersReduced) videoEl.autoplay = true;
-                inner.appendChild(videoEl);
-            } else {
-                const img = document.createElement('img');
-                img.src = item.src;
-                img.alt = item.caption || '';
-                img.loading = 'eager';
-                img.decoding = 'async';
-                inner.appendChild(img);
-            }
-
-            inner.addEventListener('click', () => {
-                if (dragMoved) return;
-                openLightbox(item.origIdx);
+        if (window.ScrollReveal) {
+            window.ScrollReveal.FadeUp(mosaicEl.querySelectorAll('.media-card'), {
+                className: 'sr-fade-up',
+                stagger: 80,
+                trigger: mosaicEl
             });
-            inner.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    openLightbox(item.origIdx);
-                }
-            });
-
-            card.appendChild(inner);
-            return { el: card, video: videoEl };
         }
-
-        function renderFrame() {
-            const activeSlots = new Set();
-
-            for (let i = 0; i < items.length; i++) {
-                const angle = wrapAngle(i * STEP_DEG + state.rotation);
-                if (angle >= -VISIBLE_LIMIT && angle <= VISIBLE_LIMIT) {
-                    activeSlots.add(i);
-                    let entry = mounted.get(i);
-                    if (!entry) {
-                        entry = createCardElement(items[i]);
-                        mounted.set(i, entry);
-                        stage.appendChild(entry.el);
-                    }
-                    entry.el.style.transform = `rotate(${angle.toFixed(3)}deg)`;
-                    entry.el.style.zIndex = String(100 - Math.round(Math.abs(angle)));
-                    entry.el.style.filter = state.blur > 0.05 ? `blur(${state.blur.toFixed(2)}px)` : 'none';
-                    if (entry.video && !prefersReduced && entry.video.paused) {
-                        entry.video.play().catch(() => {});
-                    }
-                }
-            }
-
-            for (const [slotIdx, entry] of mounted.entries()) {
-                if (!activeSlots.has(slotIdx)) {
-                    if (entry.video && !entry.video.paused) entry.video.pause();
-                    entry.el.remove();
-                    mounted.delete(slotIdx);
-                }
-            }
-        }
-
-        function startAutoLoop() {
-            if (prefersReduced || typeof window.gsap === 'undefined') return;
-            if (autoTl) autoTl.kill();
-            autoTl = window.gsap.timeline({
-                repeat: -1,
-                repeatDelay: 2,
-                paused: isHovered || isDragging
-            });
-            autoTl
-                .to(state, {
-                    rotation: `+=${STEP_DEG}`,
-                    duration: 0.7,
-                    ease: 'power3.inOut',
-                    onUpdate: renderFrame
-                }, 0)
-                .to(state, {
-                    blur: 2,
-                    duration: 0.35,
-                    ease: 'power2.out'
-                }, 0)
-                .to(state, {
-                    blur: 0,
-                    duration: 0.35,
-                    ease: 'power2.in'
-                }, 0.35);
-        }
-
-        fanEl.addEventListener('mouseenter', () => {
-            isHovered = true;
-            if (autoTl) autoTl.pause();
-        });
-
-        fanEl.addEventListener('mouseleave', () => {
-            isHovered = false;
-            if (autoTl && !isDragging && !prefersReduced) autoTl.resume();
-        });
-
-        function onPointerDown(clientX) {
-            isDragging = true;
-            dragMoved = false;
-            dragStartX = clientX;
-            dragStartRot = state.rotation;
-            fanEl.classList.add('is-dragging');
-            if (autoTl) autoTl.pause();
-            if (window.gsap) window.gsap.killTweensOf(state);
-        }
-
-        function onPointerMove(clientX) {
-            if (!isDragging) return;
-            const dx = clientX - dragStartX;
-            if (Math.abs(dx) > 5) dragMoved = true;
-            state.rotation = dragStartRot + dx * 0.18;
-            renderFrame();
-        }
-
-        function onPointerUp() {
-            if (!isDragging) return;
-            isDragging = false;
-            fanEl.classList.remove('is-dragging');
-            const snapped = Math.round(state.rotation / STEP_DEG) * STEP_DEG;
-            if (window.gsap) {
-                window.gsap.to(state, {
-                    rotation: snapped,
-                    blur: 0,
-                    duration: 0.45,
-                    ease: 'power3.out',
-                    onUpdate: renderFrame,
-                    onComplete: () => {
-                        if (!isHovered && !prefersReduced) startAutoLoop();
-                    }
-                });
-            } else {
-                state.rotation = snapped;
-                renderFrame();
-            }
-            setTimeout(() => { dragMoved = false; }, 50);
-        }
-
-        fanEl.addEventListener('mousedown', (e) => onPointerDown(e.clientX));
-        window.addEventListener('mousemove', (e) => onPointerMove(e.clientX));
-        window.addEventListener('mouseup', onPointerUp);
-
-        fanEl.addEventListener('touchstart', (e) => {
-            if (e.touches[0]) onPointerDown(e.touches[0].clientX);
-        }, { passive: true });
-        window.addEventListener('touchmove', (e) => {
-            if (e.touches[0]) onPointerMove(e.touches[0].clientX);
-        }, { passive: true });
-        window.addEventListener('touchend', onPointerUp);
-
-        renderFrame();
-        startAutoLoop();
     }
-
-    initFanCarousel();
 
     function openLightbox(idx) {
         if (!lb || !lbStage) return;
