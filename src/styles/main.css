@@ -983,7 +983,7 @@ nav.cap a.on {
 }
 
 .id-brand {
-    font: 600 22px/1 "Clash Display", var(--font-sans);
+    font: 600 18px/1 "Clash Display", var(--font-sans);
     letter-spacing: -.02em;
     color: #0a0a0a;
 }
