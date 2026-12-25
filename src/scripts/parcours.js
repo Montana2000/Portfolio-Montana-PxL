@@ -198,116 +198,97 @@
             .replace(/'/g, '&#39;');
     }
 
-    let deckTimer = null;
-    let activeDeckFilter = 'all';
-    let deckCenterIdx = 0;
+    let curvedRaf = null;
 
     function renderMosaic(filter = 'all') {
         if (!mosaicEl) return;
-        activeDeckFilter = filter;
-        const items = PARCOURS_MEDIA
+        if (curvedRaf) {
+            cancelAnimationFrame(curvedRaf);
+            curvedRaf = null;
+        }
+
+        const rawItems = PARCOURS_MEDIA
             .map((m, idx) => ({ ...m, idx }))
             .filter(m => filter === 'all' || m.type === filter);
 
-        if (!items.length) {
+        if (!rawItems.length) {
             mosaicEl.innerHTML = '';
             return;
         }
 
-        if (deckCenterIdx >= items.length) deckCenterIdx = 0;
+        // Répéter la liste si moins de 10 éléments pour remplir l'arc 3D
+        const items = [];
+        while (items.length < 10) {
+            for (let i = 0; i < rawItems.length; i++) {
+                items.push(rawItems[i]);
+            }
+        }
 
-        const total = items.length;
-        const leftItem = items[(deckCenterIdx - 1 + total) % total];
-        const centerItem = items[deckCenterIdx];
-        const rightItem = items[(deckCenterIdx + 1) % total];
-        const visible = [
-            { item: leftItem, pos: 'pos-left' },
-            { item: centerItem, pos: 'pos-center' },
-            { item: rightItem, pos: 'pos-right' }
-        ];
+        const stage = document.createElement('div');
+        stage.className = 'curved-stage';
+        mosaicEl.innerHTML = '';
+        mosaicEl.appendChild(stage);
 
-        const renderCard = ({ item, pos }) => `
-            <div class="folder-card ${pos}" data-lb-idx="${item.idx}" role="button" tabindex="0" aria-label="${esc(item.caption)}">
-                <div class="folder-card-media">
-                    ${item.type === 'video'
-                        ? `<video src="${esc(item.src)}" muted loop autoplay playsinline preload="metadata"></video>`
-                        : `<img src="${esc(item.src)}" alt="${esc(item.caption)}" loading="eager" decoding="async">`}
-                </div>
-            </div>
-        `;
-
-        const splitCaption = (cap) => {
-            const parts = String(cap || '').split('—');
-            return {
-                title: (parts[0] || cap || '').trim(),
-                sub: (parts[1] || '').trim()
-            };
-        };
-
-        const listHtml = [leftItem, centerItem, rightItem].map((it) => {
-            const { title, sub } = splitCaption(it.caption);
-            return `
-                <div class="folder-list-item">
-                    <strong>${esc(title)}</strong>
-                    ${sub ? `<span>${esc(sub)}</span>` : ''}
-                </div>
-            `;
-        }).join('');
-
-        mosaicEl.innerHTML = `
-            <div class="folder-wrap" id="folder-wrap">
-                <div class="folder-back" aria-hidden="true"></div>
-                <div class="folder-cards">
-                    ${visible.map(renderCard).join('')}
-                </div>
-                <div class="folder-front" aria-hidden="true">
-                    <div class="folder-list">${listHtml}</div>
-                    <div class="folder-badge">${deckCenterIdx + 1}/${total}</div>
-                </div>
-            </div>
-            <div class="folder-controls">
-                <button type="button" class="folder-btn" id="folder-prev" aria-label="Élément précédent">←</button>
-                <button type="button" class="folder-btn" id="folder-next" aria-label="Élément suivant">→</button>
-            </div>
-        `;
+        const cards = items.map((item) => {
+            const card = document.createElement('div');
+            card.className = 'curved-card';
+            card.dataset.lbIdx = String(item.idx);
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-label', item.caption || 'Voir le média');
+            card.innerHTML = item.type === 'video'
+                ? `<video src="${esc(item.src)}" muted loop autoplay playsinline preload="metadata"></video>`
+                : `<img src="${esc(item.src)}" alt="${esc(item.caption)}" loading="eager" decoding="async">`;
+            stage.appendChild(card);
+            return card;
+        });
 
         bindAutoPlayVideos(mosaicEl);
         bindLightboxTriggers(mosaicEl);
 
-        const prevBtn = document.getElementById('folder-prev');
-        const nextBtn = document.getElementById('folder-next');
-        const wrapEl = document.getElementById('folder-wrap');
-
-        const stepDeck = (delta) => {
-            deckCenterIdx = (deckCenterIdx + delta + total) % total;
-            renderMosaic(activeDeckFilter);
-        };
-
-        if (prevBtn) prevBtn.addEventListener('click', () => stepDeck(-1));
-        if (nextBtn) nextBtn.addEventListener('click', () => stepDeck(1));
-
-        if (deckTimer) clearInterval(deckTimer);
+        const total = cards.length;
+        const stepDeg = 360 / total;
+        let angleOffset = 0;
+        let lastTime = performance.now();
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!prefersReduced && total > 1) {
-            deckTimer = setInterval(() => stepDeck(1), 3500);
-            if (wrapEl) {
-                wrapEl.addEventListener('mouseenter', () => {
-                    if (deckTimer) { clearInterval(deckTimer); deckTimer = null; }
-                });
-                wrapEl.addEventListener('mouseleave', () => {
-                    if (!deckTimer) deckTimer = setInterval(() => stepDeck(1), 3500);
-                });
-                let touchStartX = 0;
-                wrapEl.addEventListener('touchstart', (e) => {
-                    if (e.touches[0]) touchStartX = e.touches[0].clientX;
-                }, { passive: true });
-                wrapEl.addEventListener('touchend', (e) => {
-                    if (!e.changedTouches[0]) return;
-                    const dx = e.changedTouches[0].clientX - touchStartX;
-                    if (Math.abs(dx) > 40) stepDeck(dx < 0 ? 1 : -1);
-                }, { passive: true });
+
+        function updatePositions(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            if (!prefersReduced) {
+                angleOffset = (angleOffset + dt * 14) % 360;
             }
+
+            const isMobile = window.innerWidth <= 768;
+            const radius = isMobile ? 380 : 620;
+
+            for (let i = 0; i < total; i++) {
+                let a = ((i * stepDeg + angleOffset) % 360 + 360) % 360;
+                if (a > 180) a -= 360;
+
+                const absA = Math.abs(a);
+                if (absA > 82) {
+                    cards[i].style.opacity = '0';
+                    cards[i].style.pointerEvents = 'none';
+                    continue;
+                }
+
+                const rad = (a * Math.PI) / 180;
+                const x = Math.sin(rad) * radius;
+                const z = (Math.cos(rad) - 1) * (radius * 0.48);
+                const rotY = -a * 0.55;
+                const scale = 0.78 + (1 - Math.cos(rad)) * 0.55;
+
+                cards[i].style.opacity = '1';
+                cards[i].style.pointerEvents = 'auto';
+                cards[i].style.zIndex = String(Math.round(absA * 10));
+                cards[i].style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+            }
+
+            curvedRaf = requestAnimationFrame(updatePositions);
         }
+
+        curvedRaf = requestAnimationFrame(updatePositions);
     }
 
     function openLightbox(idx) {
