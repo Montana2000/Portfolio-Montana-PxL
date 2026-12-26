@@ -55,11 +55,11 @@
 
             if (pointerX >= 0) {
                 const dist = Math.abs(norm - pointerX);
-                const influence = Math.max(0, 1 - dist / 0.28);
+                const influence = Math.max(0, 1 - dist / 0.30);
                 const smooth = influence * influence * (3 - 2 * influence);
-                sweepWave = Math.sin((norm - pointerX) * 18 - t * 2) * 14 * smooth;
-                scaleY = 1 + smooth * 0.06;
-                bright = 1 + smooth * 0.22;
+                sweepWave = Math.sin((norm - pointerX) * 20 - t * 2.5) * 22 * smooth;
+                scaleY = 1 + smooth * 0.09;
+                bright = 1 + smooth * 0.28;
             }
 
             const ty = idleWave + sweepWave;

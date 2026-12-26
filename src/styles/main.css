@@ -3118,7 +3118,6 @@ footer a:hover {
     background-image: url("../assets/images/portrait-orbit.png");
     background-repeat: no-repeat;
     background-position-y: bottom;
-    border-right: 1px solid rgba(130, 220, 240, 0.16);
     will-change: transform, filter;
     transition: filter 0.2s ease;
 }
