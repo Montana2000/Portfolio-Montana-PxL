@@ -8,6 +8,86 @@ window.PORTFOLIO_CONFIG = {
 };
 window.PORTFOLIO_PROJECTS = [
     {
+        "id": "proj-my3npb30",
+        "title": "Grill Time",
+        "category": "Branding",
+        "subtitle": "",
+        "year": "2025",
+        "gradient": "linear-gradient(135deg,#1d2a6b,#4a1f6e 60%,#b9722c)",
+        "wide": false,
+        "badge": "",
+        "tagsLabel": "",
+        "description": "Dans le cadre du développement de l'image de marque de Grill Time, steakhouse et restaurant wok situé à Dakar (Sacré-Cœur 3, VDN), j'ai contribué à définir et renforcer son branding à travers la création d'une série d'affiches promotionnelles. L'objectif était de bâtir une présence visuelle forte et cohérente qui reflète la richesse de sa carte alliant grillades au feu de bois, woks sautés à la minute et spécialités de fruits de mer tout en stimulant la fréquentation sur ses temps forts (formules déjeuner, buffet et brunch du dimanche).",
+        "cover": "./src/assets/uploads/artboard-1-copy-my3nkqke-6c77.webp",
+        "coverType": "image",
+        "coverAspect": "auto",
+        "coverFit": "cover",
+        "coverZoom": 1,
+        "coverPosX": 51,
+        "coverPosY": 0,
+        "gallery": [
+            {
+                "url": "./src/assets/uploads/artboard-1-1-my3njjsj-d907.webp",
+                "type": "image",
+                "name": "Artboard 1 (1).png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/ouvert-1-my3njsc5-7d36.webp",
+                "type": "image",
+                "name": "Ouvert 1.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/grand-buffet-post_-my3njotc-7445.webp",
+                "type": "image",
+                "name": "Grand buffet Post_.jpg",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/on-est-ouvert-my3njxwo-0c55.webp",
+                "type": "image",
+                "name": "On est ouvert.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/bolognaise-story-my3nkzwp-c72a.webp",
+                "type": "image",
+                "name": "BOLOGNAISE STORY.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/carbonara-srory-my3nl4qz-bb25.webp",
+                "type": "image",
+                "name": "CARBONARA SRORY.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/filet-de-boeuf-story-my3nl8gy-5ace.webp",
+                "type": "image",
+                "name": "FILET DE BOEUF STORY.png",
+                "caption": "",
+                "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/artboard-1-my3nlryo-8ef7.webp",
+                "type": "image",
+                "name": "Artboard 1.png",
+                "caption": "",
+                "layout": "auto"
+            }
+        ],
+        "showOnHome": false,
+        "hidden": false,
+        "href": "#contact"
+    },
+    {
         "id": "proj-mxb7x60p",
         "title": "MASTERCLASS FABLAB BLENDER",
         "category": "Communication",
