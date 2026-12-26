@@ -2870,6 +2870,6 @@ window.PORTFOLIO_PROJECTS = [
         ],
         "showOnHome": false,
         "hidden": false,
-        "href": "#contact"
+        "href": "https://grilltimedk.com/"
     }
 ];
