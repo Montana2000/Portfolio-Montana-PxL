@@ -3053,12 +3053,12 @@ footer a:hover {
 }
 
 /* ==========================================================================
-   Section L'Architecture du Son — DA Lumière Ambre & Éléments Musique 3D
+   Section L'Architecture du Son — Effet Onde Fluted Glass Cyan-Bleu-Noir
    ========================================================================== */
 .orbit-section {
     position: relative;
-    background: var(--bg);
-    color: var(--ink);
+    background: radial-gradient(ellipse 85% 75% at 50% 45%, #0c2734 0%, #06141b 55%, #03070a 100%);
+    color: #f4f7f8;
     padding: 56px 0 0;
     overflow: hidden;
 }
@@ -3066,191 +3066,65 @@ footer a:hover {
 .orbit-head {
     text-align: center;
     max-width: 580px;
-    margin: 0 auto 16px;
+    margin: 0 auto 20px;
     position: relative;
     z-index: 5;
 }
 
 .orbit-head h2 {
-    color: var(--ink);
+    color: #f4f7f8;
 }
 
 .orbit-sub {
     margin-top: 10px;
     font-size: 15px;
     line-height: 1.55;
-    color: var(--muted);
+    color: rgba(226, 238, 242, 0.72);
 }
 
-.orbit-stage {
+.slit-stage {
     position: relative;
     width: 100%;
-    max-width: 960px;
+    max-width: 680px;
     height: 360px;
     margin: 0 auto;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    perspective: 1100px;
+    overflow: hidden;
+    cursor: ew-resize;
+    touch-action: pan-y;
 }
 
-.music-glow {
+.slit-base {
     position: absolute;
-    left: 50%;
-    bottom: 20px;
-    width: 420px;
-    height: 320px;
-    transform: translateX(-50%);
-    background: radial-gradient(circle at 50% 55%, rgba(255, 123, 28, 0.34) 0%, rgba(255, 179, 71, 0.14) 45%, transparent 72%);
-    filter: blur(28px);
-    pointer-events: none;
-    z-index: 1;
-}
-
-html[data-theme="light"] .music-glow {
-    background: radial-gradient(circle at 50% 55%, rgba(255, 123, 28, 0.24) 0%, rgba(255, 179, 71, 0.10) 45%, transparent 72%);
-}
-
-.music-beam {
-    position: absolute;
-    left: 50%;
-    bottom: 40px;
-    width: 520px;
-    height: 180px;
-    transform: translateX(-50%) rotate(-18deg);
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 138, 43, 0.26) 50%, transparent 100%);
-    filter: blur(22px);
-    pointer-events: none;
-    z-index: 2;
-}
-
-.orbit-portrait {
-    position: relative;
-    z-index: 3;
-    height: 335px;
-    width: auto;
-    max-width: 100%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
-    display: block;
+    object-position: center bottom;
+    opacity: 0;
     pointer-events: none;
-    filter: contrast(1.06) drop-shadow(0 0 22px rgba(255, 123, 28, 0.32));
 }
 
-.music-3d {
-    position: absolute;
-    z-index: 4;
-    pointer-events: none;
-    will-change: transform;
-}
-
-/* Vinyle 3D */
-.music-vinyl {
-    left: 14%;
-    top: 22%;
-    animation: musicFloatA 6s ease-in-out infinite;
-}
-
-.vinyl-disc {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle, transparent 18%, rgba(255, 255, 255, 0.08) 19%, transparent 21%),
-        radial-gradient(circle, transparent 34%, rgba(255, 255, 255, 0.06) 35%, transparent 37%),
-        radial-gradient(circle, transparent 52%, rgba(255, 255, 255, 0.06) 53%, transparent 55%),
-        conic-gradient(from 0deg, #161618, #2b2b30, #121214, #28282c, #161618);
-    border: 1.5px solid rgba(255, 145, 56, 0.45);
-    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 123, 28, 0.22);
-    display: grid;
-    place-items: center;
-    animation: vinylSpin 9s linear infinite;
-}
-
-.vinyl-label {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #ff7b1c, #ffb347);
-    box-shadow: inset 0 0 0 6px rgba(18, 18, 20, 0.85);
-}
-
-/* Égaliseur 3D */
-.music-eq {
-    right: 14%;
-    top: 26%;
+.slit-slices {
+    position: relative;
+    width: 100%;
+    height: 100%;
     display: flex;
     align-items: flex-end;
-    gap: 6px;
-    height: 64px;
-    padding: 12px 16px;
-    border-radius: 16px;
-    background: rgba(255, 123, 28, 0.08);
-    border: 1px solid rgba(255, 145, 56, 0.28);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25), 0 0 24px rgba(255, 123, 28, 0.16);
-    animation: musicFloatB 5.5s ease-in-out infinite;
 }
 
-.music-eq span {
-    width: 5px;
-    border-radius: 99px;
-    background: linear-gradient(180deg, #ffb347 0%, #ff7b1c 100%);
-    animation: eqPulse 1.2s ease-in-out infinite;
+.slit-slice {
+    flex: 1 1 0;
+    height: 100%;
+    background-image: url("../assets/images/portrait-orbit.png");
+    background-repeat: no-repeat;
+    background-position-y: bottom;
+    border-right: 1px solid rgba(130, 220, 240, 0.16);
+    will-change: transform, filter;
+    transition: filter 0.2s ease;
 }
 
-.music-eq span:nth-child(1) { height: 18px; animation-delay: 0s; }
-.music-eq span:nth-child(2) { height: 36px; animation-delay: 0.15s; }
-.music-eq span:nth-child(3) { height: 24px; animation-delay: 0.3s; }
-.music-eq span:nth-child(4) { height: 42px; animation-delay: 0.45s; }
-.music-eq span:nth-child(5) { height: 28px; animation-delay: 0.2s; }
-.music-eq span:nth-child(6) { height: 38px; animation-delay: 0.35s; }
-.music-eq span:nth-child(7) { height: 20px; animation-delay: 0.1s; }
-
-/* Onde sonore 3D */
-.music-wave {
-    left: 16%;
-    bottom: 24%;
-    filter: drop-shadow(0 0 14px rgba(255, 123, 28, 0.45));
-    animation: musicFloatB 6.2s ease-in-out infinite 0.4s;
-}
-
-/* Note studio 3D */
-.music-note {
-    right: 17%;
-    bottom: 24%;
-    width: 54px;
-    height: 54px;
-    border-radius: 15px;
-    display: grid;
-    place-items: center;
-    color: #ffb347;
-    background: rgba(255, 123, 28, 0.10);
-    border: 1px solid rgba(255, 145, 56, 0.32);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26), 0 0 22px rgba(255, 123, 28, 0.18);
-    animation: musicFloatA 5.8s ease-in-out infinite 0.6s;
-}
-
-@keyframes vinylSpin {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
-}
-
-@keyframes eqPulse {
-    0%, 100% { transform: scaleY(0.45); }
-    50%      { transform: scaleY(1); }
-}
-
-@keyframes musicFloatA {
-    0%, 100% { transform: translate3d(0, 0, 0) rotateY(14deg); }
-    50%      { transform: translate3d(0, -10px, 14px) rotateY(4deg); }
-}
-
-@keyframes musicFloatB {
-    0%, 100% { transform: translate3d(0, 0, 0) rotateY(-14deg); }
-    50%      { transform: translate3d(0, 10px, 14px) rotateY(-4deg); }
+.slit-slice:last-child {
+    border-right: none;
 }
 
 @media (max-width: 860px) {
@@ -3258,29 +3132,7 @@ html[data-theme="light"] .music-glow {
         padding: 44px 0 0;
     }
 
-    .orbit-stage {
-        height: 290px;
-    }
-
-    .orbit-portrait {
-        height: 255px;
-    }
-
-    .music-vinyl { left: 4%; top: 18%; }
-    .vinyl-disc { width: 64px; height: 64px; }
-    .vinyl-label { width: 20px; height: 20px; }
-
-    .music-eq { right: 3%; top: 20%; height: 48px; padding: 8px 10px; gap: 4px; }
-    .music-eq span { width: 4px; }
-
-    .music-wave { left: 4%; bottom: 18%; transform: scale(0.75); }
-    .music-note { right: 5%; bottom: 18%; width: 42px; height: 42px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .music-3d,
-    .vinyl-disc,
-    .music-eq span {
-        animation: none !important;
+    .slit-stage {
+        height: 280px;
     }
 }
