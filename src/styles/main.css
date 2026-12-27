@@ -3065,7 +3065,7 @@ footer a:hover {
     position: relative;
     border-radius: 24px;
     overflow: hidden;
-    background: radial-gradient(circle at 26% 48%, #a30b19 0%, #52040b 46%, #130204 100%);
+    background: #080203;
     color: #ffffff;
     padding: 32px 40px 36px;
     min-height: 520px;
@@ -3077,15 +3077,42 @@ footer a:hover {
 
 .cs-red-glow {
     position: absolute;
-    left: 22%;
-    top: 42%;
-    width: 340px;
-    height: 340px;
+    left: 50%;
+    top: 50%;
+    width: 560px;
+    height: 440px;
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(255, 36, 56, 0.42) 0%, transparent 70%);
-    filter: blur(36px);
+    background: radial-gradient(circle, rgba(255, 28, 48, 0.72) 0%, rgba(165, 8, 22, 0.42) 42%, transparent 72%);
+    filter: blur(44px);
     pointer-events: none;
     z-index: 1;
+    animation: cosmosLightPulse 8s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.cs-ribbed-texture {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        -38deg,
+        rgba(0, 0, 0, 0.58) 0px,
+        rgba(0, 0, 0, 0.58) 2px,
+        rgba(255, 255, 255, 0.03) 2px,
+        rgba(255, 255, 255, 0.03) 5px
+    );
+    pointer-events: none;
+    z-index: 2;
+}
+
+@keyframes cosmosLightPulse {
+    0%, 100% {
+        transform: translate(-58%, -54%) scale(0.92);
+        opacity: 0.45;
+    }
+    50% {
+        transform: translate(-42%, -46%) scale(1.18);
+        opacity: 0.95;
+    }
 }
 
 .cs-top {
@@ -3137,10 +3164,10 @@ footer a:hover {
 
 .cs-d-layer {
     display: block;
-    font-family: "Clash Display", var(--font-sans);
-    font-size: clamp(54px, 10vw, 132px);
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-family: "Orbitron", "Clash Display", var(--font-sans);
+    font-size: clamp(46px, 8.8vw, 118px);
+    font-weight: 800;
+    letter-spacing: 0.14em;
     line-height: 1;
     text-transform: uppercase;
     user-select: none;
