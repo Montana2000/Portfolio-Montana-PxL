@@ -3116,19 +3116,89 @@ footer a:hover {
     pointer-events: none;
 }
 
-.cs-portrait {
-    position: absolute;
-    left: -12px;
-    bottom: 0;
-    height: 460px;
-    width: auto;
-    max-width: 62%;
-    object-fit: contain;
-    object-position: left bottom;
-    display: block;
-    filter: contrast(1.08) drop-shadow(12px 0 36px rgba(255, 34, 54, 0.45));
-    pointer-events: none;
+.cs-diamond-stage {
+    position: relative;
     z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    perspective: 1100px;
+    pointer-events: none;
+    margin: 12px 0;
+}
+
+.cs-diamond-3d {
+    position: relative;
+    transform-style: preserve-3d;
+    animation: cosmosDiamondFloat 6.5s ease-in-out infinite;
+    will-change: transform;
+}
+
+.cs-d-layer {
+    display: block;
+    font-family: "Clash Display", var(--font-sans);
+    font-size: clamp(54px, 10vw, 132px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+.cs-d-back {
+    position: absolute;
+    inset: 0;
+    color: rgba(255, 65, 85, 0.22);
+    transform: translateZ(-26px);
+    filter: blur(4px);
+}
+
+.cs-d-mid {
+    position: absolute;
+    inset: 0;
+    color: rgba(255, 255, 255, 0.14);
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
+    transform: translateZ(-12px);
+}
+
+.cs-d-front {
+    position: relative;
+    color: transparent;
+    background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.35) 28%,
+        rgba(255, 190, 200, 0.78) 48%,
+        rgba(255, 255, 255, 0.98) 54%,
+        rgba(255, 255, 255, 0.28) 76%,
+        rgba(255, 255, 255, 0.85) 100%
+    );
+    background-size: 220% 220%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.55);
+    filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 28px rgba(255, 70, 90, 0.35));
+    transform: translateZ(14px);
+    animation: diamondSheen 4.8s ease-in-out infinite;
+}
+
+@keyframes cosmosDiamondFloat {
+    0%, 100% {
+        transform: rotateX(10deg) rotateY(-12deg) translateY(0);
+    }
+    50% {
+        transform: rotateX(-6deg) rotateY(12deg) translateY(-10px);
+    }
+}
+
+@keyframes diamondSheen {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
 }
 
 .cs-bottom {
@@ -3219,13 +3289,13 @@ footer a:hover {
         display: none;
     }
 
-    .cs-portrait {
-        position: relative;
-        left: -20px;
-        height: 300px;
-        max-width: 100%;
-        margin-top: 12px;
-        margin-bottom: -26px;
+    .cs-diamond-stage {
+        min-height: 160px;
+    }
+
+    .cs-d-layer {
+        font-size: clamp(38px, 12vw, 64px);
+        letter-spacing: 0.08em;
     }
 
     .cs-bottom {
