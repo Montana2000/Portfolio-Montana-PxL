@@ -199,7 +199,7 @@ header {
     left: 0;
     right: 0;
     z-index: 20;
-    padding: 20px 64px;
+    padding: 12px 48px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -271,16 +271,16 @@ footer .mono {
 
 nav.cap {
     display: flex;
-    gap: 4px;
-    padding: 6px;
+    gap: 2px;
+    padding: 4px;
     background: var(--pill);
     border: 1px solid var(--line);
     border-radius: 999px;
-    font-size: 16px;
+    font-size: 13.5px;
 }
 
 nav.cap a {
-    padding: 8px 20px;
+    padding: 7px 14px;
     border-radius: 999px;
     color: var(--tx2);
     transition: background .3s, color .3s;
