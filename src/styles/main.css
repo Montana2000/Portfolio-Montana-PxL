@@ -178,7 +178,7 @@ small {
 }
 
 h2 {
-    font-size: clamp(40px, 6vw, 76px);
+    font-size: clamp(32px, 4.4vw, 56px);
 }
 
 h3 {
@@ -1632,7 +1632,7 @@ nav.cap a.on {
 }
 
 .cta h2 {
-    font-size: clamp(2.25rem, 6.5vw, 5.25rem);
+    font-size: clamp(1.9rem, 4.8vw, 3.85rem);
     max-width: 15ch;
     margin: 0 auto 48px;
     position: relative;
