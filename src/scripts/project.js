@@ -289,7 +289,6 @@
         <section class="deck-section" id="deck-section" hidden>
             <div class="deck-head">
                 <h2>Cartes du projet <span class="accent">${esc(project.title)}.</span></h2>
-                <span>Touchez une carte pour voir la photo en entier</span>
             </div>
             <div class="cards-stage" id="cards-stage">
                 ${cards.map((c, i) => `
