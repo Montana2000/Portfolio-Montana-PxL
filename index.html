@@ -847,36 +847,33 @@
                             <form id="f" novalidate>
                                 <div class="row">
                                     <label>
-                                        Nom complet<input name="n" required autocomplete="name">
+                                        Nom complet<input name="n" required autocomplete="name" placeholder="Votre nom complet">
                                         <span class="err"></span>
                                     </label>
                                     <label>
-                                        Adresse email<input name="e" type="email" required autocomplete="email">
+                                        Adresse email<input name="e" type="email" required autocomplete="email" placeholder="votre@email.com">
                                         <span class="err"></span>
                                     </label>
                                 </div>
-                                <div class="row">
-                                    <label>
-                                        Entreprise ou organisation<input name="o">
-                                    </label>
-                                    <label>
-                                        Téléphone (facultatif)<input name="t" type="tel">
-                                    </label>
-                                </div>
-                                <div class="row">
-                                    <label>
-                                        Type de projet
-                                        <select name="p" required>
-                                            <option value="">Choisir…</option>
-                                            <option>Identité visuelle</option>
-                                            <option>Site Web</option>
-                                            <option>UI/UX Design</option>
-                                            <option>Communication digitale</option>
-                                            <option>Motion Design</option>
-                                            <option>Autre</option>
-                                        </select>
-                                        <span class="err"></span>
-                                    </label>
+                                <label>
+                                    Entreprise ou organisation<input name="o" placeholder="Nom de votre entreprise ou organisation">
+                                </label>
+                                <label>
+                                    Téléphone (facultatif)<input name="t" type="tel" placeholder="+221 00 000 00 00">
+                                </label>
+                                <label>
+                                    Type de projet
+                                    <select name="p" required>
+                                        <option value="">Choisir…</option>
+                                        <option>Identité visuelle</option>
+                                        <option>Site Web</option>
+                                        <option>UI/UX Design</option>
+                                        <option>Communication digitale</option>
+                                        <option>Motion Design</option>
+                                        <option>Autre</option>
+                                    </select>
+                                    <span class="err"></span>
+                                </label>
                                     <label>
                                         Budget indicatif (facultatif)<input name="b">
                                     </label>
