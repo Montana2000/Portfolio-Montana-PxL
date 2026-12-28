@@ -1676,10 +1676,6 @@ nav.cap a.on {
     display: grid;
     grid-template-columns: 1fr;
     max-width: 100%;
-    padding: 36px 40px;
-    border-radius: 28px;
-    background: var(--surf);
-    border: 1px solid var(--line);
 }
 
 form {
