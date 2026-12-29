@@ -2786,6 +2786,13 @@ window.PORTFOLIO_PROJECTS = [
                 "name": "1796305133373.jpg",
                 "caption": "",
                 "layout": "auto"
+            },
+            {
+                "url": "./src/assets/uploads/ayos-staff-my86cmz6-fcf5.webp",
+                "type": "image",
+                "name": "ayos staff.png",
+                "caption": "",
+                "layout": "auto"
             }
         ],
         "showOnHome": false,
